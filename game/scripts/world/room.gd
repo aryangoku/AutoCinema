@@ -4,6 +4,7 @@ const Kit = preload("res://scripts/art/kit.gd")
 var art: RefCounted
 var beacon: Node3D
 var outside := false
+var furniture_plan: Array = []
 
 func _ready() -> void:
 	art = Kit.new(self)
@@ -193,9 +194,7 @@ func _process(delta: float) -> void:
 		beacon.rotate_y(delta*0.18)
 
 func furniture() -> void:
-	var layouts: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://assets/layout.json"))
-	var location: String=String(name).replace("scene_","loc_")
-	for entry in layouts[location].get("furniture",[]):
+	for entry in furniture_plan:
 		var at := Vector3(entry.position[0],0,entry.position[2])
 		var body := StaticBody3D.new()
 		body.position=at+Vector3(0,0.5,0)

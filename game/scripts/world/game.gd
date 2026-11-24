@@ -141,6 +141,7 @@ func apply_view(data: Dictionary, force_room: bool = false) -> void:
 		if room == null:
 			subtitle.text = "A required scene is missing. Reinstall the project assets."
 			return
+		room.furniture_plan = view.get("furniture", [])
 		add_child(room)
 		player.position = Vector3(view.position[0], 0.05, view.position[1])
 		player.rotation = Vector3.ZERO
@@ -300,21 +301,7 @@ func return_to_menu() -> void:
 	get_tree().change_scene_to_file("res://scenes/app/MainMenu.tscn")
 
 func update_objective() -> void:
-	var facts: Array = view.known_facts.map(func(f: Dictionary) -> String: return f.id)
-	if view.has("ending"):
-		objective.text="Investigation concluded"
-	elif "fact_elena_helped" in facts:
-		objective.text="The truth is within reach. Speak with Elena."
-	elif ["fact_manifest_after_disappearance","fact_recent_maintenance","fact_keeper_planned_escape"].all(func(id: String) -> bool: return id in facts):
-		objective.text="You have enough evidence. Return to Elena at the tavern."
-	elif not "fact_manifest_after_disappearance" in facts:
-		objective.text="Investigate the shipping manifest at the harbor."
-	elif view.inventory.is_empty():
-		objective.text="Visit the Salt Lantern tavern. Find a way into the lighthouse."
-	elif not "fact_recent_maintenance" in facts:
-		objective.text="Examine the new cable on the lighthouse grounds."
-	else:
-		objective.text="Unlock the lighthouse and search the keeper's quarters."
+	objective.text = view.get("objective", "Explore the town and gather evidence.")
 
 func show_settings() -> void:
 	open_panel("Comfort & sound")
@@ -337,3 +324,11 @@ func show_settings() -> void:
 	sensitivity.value_changed.connect(func(value: float) -> void: player.sensitivity=value; player.save_settings())
 	choices.add_child(sensitivity)
 	button("Back to investigation",close_panel)
+
+func _exit_tree() -> void:
+	if is_instance_valid(ambience):
+		ambience.stop()
+		ambience.stream = null
+	if is_instance_valid(player) and is_instance_valid(player.footstep):
+		player.footstep.stop()
+		player.footstep.stream = null

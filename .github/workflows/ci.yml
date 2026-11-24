@@ -40,3 +40,4 @@ jobs:
       - run: python -m pip install -r requirements.lock
       - run: python tools/dev.py godot-test
       - run: python tools/launch_game.py --smoke
+      - run: python tools/verify_generated.py

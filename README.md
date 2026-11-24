@@ -1,17 +1,22 @@
 # AutoCinema
 
-An original story-to-playable 3D mystery project. **Milestone 2 is implemented:**
-a first-person, offline Blackwater Harbor prototype with five locations, three NPCs,
-clues, inventory, journal, authored dialogue, two endings, and SQLite save/resume.
-The current 0.4.0 presentation pass uses a grounded cinematic direction: weathered
-materials, fog and animated water, a rotating lighthouse light, furnished warm interiors,
-recognizable clue props, clothed procedural characters, and synthesized ambience.
-This is original procedural art, not scanned assets or photorealistic character animation.
-AI story generation is a later milestone.
+An original story-to-playable 3D mystery project. **Milestone 3 is implemented:**
+five deterministic coastal mystery templates, seeded clue/NPC placement, exhaustive
+logical solvability checks, and immutable playable world packages. The original
+Blackwater Harbor reference mystery remains available.
+
+Version 0.5.0 keeps the grounded cinematic style: fog, water, warm furnished interiors,
+weathered procedural materials, recognizable props and synthesized ambience. Each
+mystery has five locations, three NPCs, evidence, two endings and save/resume.
+Characters and environments use original procedural art. AI generation from arbitrary
+story prompts is Milestone 4; this build uses authored templates and needs no model account.
 
 ## Play in 3D (Windows)
 
-Double-click **Play 3D.cmd** in this folder. Choose **New mystery** or **Continue**.
+Double-click **Play 3D.cmd** in this folder. Select a mystery and seed, then choose
+**New mystery**. **Current mystery** uses the last selected world. **Continue** resumes
+that world's most recent session, ignoring the picker. **Original reference mystery**
+starts the original Blackwater Harbor story.
 The launcher starts a private Python sidecar, launches Godot, and stops the sidecar
 when the game exits. Both must run together. This source build requires the installed
 Python environment and Godot 4.7.2; it is not a standalone packaged executable.
@@ -37,6 +42,39 @@ recognizes its existing portable engine under `../../work/godot/`.
 
 No internet or model account is needed to play. The local socket connection is required;
 restricted runners must allow loopback sockets.
+
+## Generate and verify mysteries
+
+The templates are `keepers_return`, `missing_cargo`, `false_beacon`,
+`borrowed_identity` and `storm_letters`. The same template and seed reproduce the
+same world, scene plan, report and package ID. Seeds range from 0 to 2147483647.
+
+```powershell
+.venv/Scripts/python.exe tools/compile_world.py --all --seed 1042
+.venv/Scripts/python.exe tools/launch_game.py --template false_beacon --seed 1042
+.venv/Scripts/python.exe tools/verify_generated.py
+```
+
+Build output goes to `generated/worlds/<build-id>/`: `world.json`, `layout.json`,
+`report.json` and `manifest.json`. To launch an existing package, pass
+`--package generated/worlds/<build-id>` to `tools/launch_game.py`.
+
+A package is published only after schema/reference checks, exhaustive reducer search
+for every authored ending, soft-lock detection and scene/asset validation pass.
+Search exhaustion is `UNKNOWN`, never a passing or unsolvable result. Package loading
+checks hashes, approved assets and the scene plan, then repeats the logical proof.
+The original static validator's `PASS` remains a narrower result.
+
+`tools/verify_generated.py` builds all five and follows each computed witness in Godot,
+using real collisions, interaction rays, server movement checks and a mid-route resume.
+It also reaches the unresolved ending, and writes per-world logs plus
+`generated/milestone3-acceptance.json`. Logical verification alone does not prove
+physical navigation; the Godot test is a separate gate. Use `--seed NUMBER` to test
+another seed. The scene compiler currently supports the five coastal rooms only.
+
+Generated desktop worlds are stored under `generated/desktop/worlds/`; saves are
+isolated by world content hash in `generated/desktop/sessions/`. The reference world's
+existing save location remains compatible. New mystery creates a new session.
 
 ## Play the console mystery
 
@@ -93,8 +131,8 @@ are selected by pip. Only Windows/Python 3.13.1 has been executed locally.
 ```
 
 Development health endpoint: `http://127.0.0.1:8000/health`. This server exposes
-health only; no generation, session commands, or world secrets. Gameplay endpoints
-will require per-session authentication when introduced.
+health only. The launcher creates a separate, authenticated loopback API for gameplay
+and template selection; hidden truth and build reports stay in the Python process.
 
 ## Working commands
 
@@ -111,10 +149,11 @@ Validator exits 0 for PASS and 2 for invalid input/schema/semantics. Errors cont
 stable codes and JSON paths. PASS means schema and static references passed, **not**
 solvability, navigation, asset availability, or a completed game. Prefab validation
 checks declarations and kind in the world's manifest; a trusted on-disk registry
-and licensed meshes are later work.
+is also checked against the installed approved asset registry by the compiler and runtime.
 
 ## Repository
 
+- `backend/compiler/`: authored templates, seeded generator, reducer search, scene plans and packages.
 - `backend/validator/`: JSON Schema adapter and semantic checks.
 - `backend/app/`: FastAPI health endpoint, Pydantic response contract.
 - `backend/engine/`: pure reducer, typed state/commands/events, SQLite persistence and replay.
@@ -139,9 +178,8 @@ Generated JSON is data, never executable code. The game receives only a player p
 The WorldIR schema is authoritative; the Python adapter uses it directly instead
 of maintaining a second hand-written copy of the model rules.
 
-The latest user-directed pass prioritized atmosphere and game feel over story generation.
-Next: deterministic world compilation and solvability checking, or a further art/animation
-pass once this reference mystery is reviewed.
+Next: Milestone 4, a structured AI story compiler built on these validation and packaging gates.
+The current compiler scope and proof limits are in `docs/ADR_002_TEMPLATE_COMPILER.md`.
 Runtime choices and limits are documented in `docs/ADR_001_REALITY_ENGINE.md`.
 
 ## Troubleshooting restricted environments

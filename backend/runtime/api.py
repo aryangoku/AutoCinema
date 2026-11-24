@@ -12,8 +12,13 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
+from backend.compiler.generator import PROFILES
+from backend.compiler.package import build, compile_world, load_package
 from backend.engine import Command, GameEngine
+from backend.engine.models import digest
+from backend.engine.reducer import predicate
 from backend.engine.service import SaveError
+from backend.runtime.assets import asset_catalog as asset_catalog
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -21,6 +26,8 @@ ROOT = Path(__file__).resolve().parents[2]
 class Start(BaseModel):
     model_config = ConfigDict(extra="forbid")
     resume: bool = False
+    template: str | None = None
+    seed: int = Field(default=1042, ge=0, le=2147483647, strict=True)
 
 
 class Move(BaseModel):
@@ -30,62 +37,113 @@ class Move(BaseModel):
     location_id: str
 
 
-def asset_catalog(root: Path = ROOT) -> dict[str, Any]:
-    registry = json.loads((root / "game/assets/registry.json").read_text())
-    for asset in registry.values():
-        resource = asset["resource"]
-        path = (root / "game" / resource.removeprefix("res://")).resolve()
-        if (
-            not resource.startswith("res://scenes/prefabs/")
-            or not path.is_relative_to((root / "game/scenes/prefabs").resolve())
-            or not path.is_file()
-        ):
-            raise ValueError("Missing or invalid approved prefab")
-    return dict(registry)
-
-
 class Runtime:
-    def __init__(self, directory: Path) -> None:
-        self.world = json.loads(
-            (ROOT / "examples/blackwater_harbor.json").read_text(encoding="utf-8")
-        )
+    def __init__(self, directory: Path, package: Path | None = None) -> None:
+        self.directory = directory
+        directory.mkdir(parents=True, exist_ok=True)
+        self.selection = directory / "selected-world.txt"
         self.registry = asset_catalog()
-        for entry in self.world["asset_manifest"]:
+        self.package_id = "reference"
+        if package is not None:
+            world, _, _ = load_package(package)
+            package = compile_world(world, directory / "worlds")
+        elif self.selection.is_file():
+            selected = self.selection.read_text().strip()
+            if selected != "reference":
+                if len(selected) != 64 or any(c not in "0123456789abcdef" for c in selected):
+                    raise ValueError("Invalid saved world selection")
+                package = directory / "worlds" / selected
+        self.world, self.layout = self.source(package)
+        if package is not None:
+            self.package_id = package.name
+        self.database, self.last_session = self.save_paths(self.world, self.package_id)
+        self.engine: GameEngine | None = None
+        self.position = (0.0, 6.0)
+        self.last_move = time.monotonic()
+
+    def source(self, package: Path | None) -> tuple[dict[str, Any], dict[str, Any]]:
+        if package is not None:
+            world, layout, _ = load_package(package)
+        else:
+            world = json.loads(
+                (ROOT / "examples/blackwater_harbor.json").read_text(encoding="utf-8")
+            )
+            layout = json.loads((ROOT / "game/assets/layout.json").read_text())
+        for entry in world["asset_manifest"]:
             if (
                 entry["asset_id"] not in self.registry
                 or self.registry[entry["asset_id"]]["kind"] != entry["kind"]
             ):
                 raise ValueError("World asset is not in the trusted registry")
-        self.layout = json.loads((ROOT / "game/assets/layout.json").read_text())
+        return world, layout
+
+    def save_paths(self, world: dict[str, Any], package_id: str) -> tuple[Path, Path]:
+        directory = (
+            self.directory
+            if package_id == "reference"
+            else self.directory / "sessions" / digest(world)
+        )
         directory.mkdir(parents=True, exist_ok=True)
-        self.database = directory / "desktop.sqlite3"
-        self.last_session = directory / "desktop-session.txt"
-        self.engine: GameEngine | None = None
-        self.position = (0.0, 6.0)
-        self.last_move = time.monotonic()
+        return directory / "desktop.sqlite3", directory / "desktop-session.txt"
 
     def active(self) -> GameEngine:
         if self.engine is None:
             raise HTTPException(409, "Start or continue a mystery first")
         return self.engine
 
-    def start(self, resume: bool) -> dict[str, Any]:
-        if resume:
-            if not self.last_session.is_file():
-                raise HTTPException(404, "No saved mystery yet")
-            engine = GameEngine.load(
-                self.world, self.database, self.last_session.read_text().strip()
+    def start(self, resume: bool, template: str | None = None, seed: int = 1042) -> dict[str, Any]:
+        if resume and template is not None:
+            raise HTTPException(422, "Continue uses the last selected world")
+        world, layout, package_id = self.world, self.layout, self.package_id
+        if template is not None:
+            if template != "reference" and template not in PROFILES:
+                raise HTTPException(422, "Unknown mystery template")
+            package = (
+                None
+                if template == "reference"
+                else build(template, seed, self.directory / "worlds")
             )
+            world, layout = self.source(package)
+            package_id = package.name if package else "reference"
+        database, last_session = self.save_paths(world, package_id)
+        if resume:
+            if not last_session.is_file():
+                raise HTTPException(404, "No saved mystery yet")
+            engine = GameEngine.load(world, database, last_session.read_text().strip())
         else:
-            engine = GameEngine(self.world, self.database)
+            engine = GameEngine(world, database)
+        try:
+            pending = last_session.with_suffix(".tmp")
+            pending.write_text(engine.session_id)
+            pending.replace(last_session)
+            pending = self.selection.with_suffix(".tmp")
+            pending.write_text(package_id)
+            pending.replace(self.selection)
+        except OSError:
+            engine.close()
+            raise
         if self.engine is not None:
             self.engine.close()
+        self.world, self.layout, self.package_id = world, layout, package_id
+        self.database, self.last_session = database, last_session
         self.engine = engine
-        pending = self.last_session.with_suffix(".tmp")
-        pending.write_text(engine.session_id)
-        pending.replace(self.last_session)
         self.reset_pose()
         return self.view()
+
+    def objective(self) -> str:
+        state = self.active().state
+        if state.ending_id:
+            return "Investigation concluded"
+        locations = {loc["id"]: loc["name"] for loc in self.world["locations"]}
+        # Public action labels only: no undiscovered fact text or private character goals.
+        priority = ("finish", "present", "inspect", "take", "unlock", "read")
+        for verb in priority:
+            for action in self.world["actions"]:
+                if action["verb"] != verb or action["id"] in state.interactions_seen:
+                    continue
+                if all(predicate(p, state) for p in action["preconditions"]):
+                    return str(action["label"] + " - " + locations[action["location_id"]])
+        return "Explore the town and compare the evidence in your journal."
 
     def reset_pose(self) -> None:
         self.position = (0.0, 6.0)
@@ -106,6 +164,11 @@ class Runtime:
         view["objects"] = self.objects()
         view["prefab_id"] = self.layout[view["location"]["id"]]["prefab_id"]
         view["position"] = list(self.position)
+        view["furniture"] = self.layout[view["location"]["id"]].get("furniture", [])
+        view["objective"] = self.objective()
+        view["world_title"] = self.world["title"]
+        view["world_logline"] = self.world["logline"]
+        view["world_seed"] = self.world["seed"]
         view["inventory"] = [i["name"] for i in self.world["items"] if i["id"] in view["inventory"]]
         view["doors"] = engine.state.doors
         if view["ending_id"]:
@@ -214,7 +277,10 @@ def create_app(runtime: Runtime, token: str) -> FastAPI:
 
     @app.post("/start")
     async def start(body: Start) -> dict[str, Any]:
-        return runtime.start(body.resume)
+        try:
+            return runtime.start(body.resume, body.template, body.seed)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
 
     @app.get("/state")
     async def state() -> dict[str, Any]:

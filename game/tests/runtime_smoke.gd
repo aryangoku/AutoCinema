@@ -52,6 +52,20 @@ func run() -> void:
 	var menu: Control = load("res://scenes/app/MainMenu.tscn").instantiate()
 	root.add_child(menu)
 	current_scene = menu
+	var selected_template := OS.get_environment("AUTOCINEMA_SMOKE_TEMPLATE")
+	if not selected_template.is_empty():
+		var found := false
+		for index in range(menu.mystery_picker.item_count):
+			if menu.mystery_picker.get_item_metadata(index) == selected_template:
+				menu.mystery_picker.select(index)
+				found = true
+		if not check(found, "Generated mystery absent from menu"):
+			return
+		menu.seed_input.value = int(OS.get_environment("AUTOCINEMA_SMOKE_SEED"))
+	if DisplayServer.get_name() != "headless":
+		await process_frame
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png("res://../generated/menu-preview.png")
 	await menu._start(false)
 	await process_frame
 	game = current_scene
@@ -100,6 +114,10 @@ func run() -> void:
 		["act_confront_elena", "npc_elena"],
 		["act_finish_truth", "npc_elena"]
 	]
+	var proof_path := OS.get_environment("AUTOCINEMA_PROOF")
+	if not proof_path.is_empty():
+		var proof: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(proof_path))
+		route.assign(proof.witnesses.ending_truth)
 	for step in route:
 		if not await approach(step[1]):
 			return
@@ -140,7 +158,12 @@ func run() -> void:
 	var ending: Dictionary = await game.perform_action({"action_id": "act_leave_town", "target_id": "loc_harbor"})
 	if not check(ending.get("ok", false) and game.view.ending_id == "ending_unresolved", "Unresolved ending failed"):
 		return
-	print("PASS: five 3D rooms, physics paths, interaction rays, both endings, save/resume")
+	print("PASS: 3D witness, physics paths, interaction rays, both endings, save/resume")
+	current_scene = null
+	game.queue_free()
+	game = null
+	await process_frame
+	await create_timer(0.15).timeout
 	quit(0)
 
 func capture_location() -> void:

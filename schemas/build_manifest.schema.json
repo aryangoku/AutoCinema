@@ -28,7 +28,8 @@
       "minLength": 1
     },
     "generated_at": {
-      "type": "string"
+      "type": "string",
+      "description": "Optional audit timestamp; reproducible builds omit wall-clock time."
     },
     "required_asset_ids": {
       "type": "array",
@@ -45,6 +46,47 @@
     "creator_report_file": {
       "type": "string",
       "minLength": 1
+    },
+    "files": {
+      "type": "object",
+      "minProperties": 3,
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      }
+    },
+    "assets": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "resource",
+          "license",
+          "sha256"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "location",
+              "npc",
+              "prop"
+            ]
+          },
+          "resource": {
+            "type": "string"
+          },
+          "license": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
     }
   },
   "required": [
@@ -54,9 +96,10 @@
     "compiler_version",
     "asset_catalog_version",
     "build_id",
-    "generated_at",
     "required_asset_ids",
-    "test_report_file"
+    "test_report_file",
+    "files",
+    "assets"
   ],
   "title": "Immutable world build manifest v1"
 }

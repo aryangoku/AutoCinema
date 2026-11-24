@@ -178,3 +178,20 @@ def test_authored_furniture_blocks_traversal_and_sight(runtime):
     runtime.position = (-6, 4.1)
     runtime.last_move -= 1
     assert not runtime.move(Move(x=-6, z=5, location_id="loc_tavern"))
+
+
+def test_generated_selection_through_player_api(runtime):
+    response = request(runtime, "/start", {"template": "false_beacon", "seed": 7})
+    assert response.status_code == 200
+    view = response.json()
+    assert view["world_seed"] == 7 and "False Beacon" in view["world_title"]
+    assert "Eva Shaw tried" not in json.dumps(view)
+    before = runtime.active().state
+    response = request(runtime, "/start", {"resume": True, "template": "keepers_return"})
+    assert response.status_code == 422 and runtime.active().state == before
+
+
+@pytest.mark.parametrize("seed", [-1, 2147483648, True, 1.5])
+def test_generated_seed_contract(runtime, seed):
+    response = request(runtime, "/start", {"template": "false_beacon", "seed": seed})
+    assert response.status_code == 422 and runtime.engine is None

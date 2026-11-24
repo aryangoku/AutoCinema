@@ -4,6 +4,8 @@ extends Control
 var status_label: Label
 var example_button: Button
 var details: AcceptDialog
+var mystery_picker: OptionButton
+var seed_input: SpinBox
 
 func _ready() -> void:
 	var margin := MarginContainer.new()
@@ -19,9 +21,36 @@ func _ready() -> void:
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(spacer)
 	add_label(column, "Every story leaves a trace.", 42, Color("e7e5dd"))
-	add_label(column, "A coastal town. A missing keeper. A light that should not be burning.", 20, Color("a6b5bd"))
-	add_label(column, "BLACKWATER HARBOR  /  THE KEEPER'S LIGHT", 18, Color("d1b681"))
-	add_label(column, "A lighthouse glows twenty years after its keeper vanished.", 18, Color("a6b5bd"))
+	add_label(column, "Follow the paper trail through a fogbound coastal town.", 20, Color("a6b5bd"))
+	var current_title: String = Bridge.view.get("world_title", OS.get_environment("AUTOCINEMA_WORLD_TITLE"))
+	var current_logline: String = Bridge.view.get("world_logline", OS.get_environment("AUTOCINEMA_LOGLINE"))
+	add_label(column, current_title if not current_title.is_empty() else "BLACKWATER HARBOR / THE KEEPER'S LIGHT", 18, Color("d1b681"))
+	add_label(column, current_logline if not current_logline.is_empty() else "A lighthouse glows twenty years after its keeper vanished.", 18, Color("a6b5bd"))
+	var generator_row := HBoxContainer.new()
+	generator_row.add_theme_constant_override("separation", 16)
+	column.add_child(generator_row)
+	mystery_picker = OptionButton.new()
+	mystery_picker.custom_minimum_size = Vector2(460, 44)
+	mystery_picker.add_item("Current mystery")
+	mystery_picker.set_item_metadata(0, "")
+	mystery_picker.add_item("Original reference mystery")
+	mystery_picker.set_item_metadata(1, "reference")
+	var templates: Variant = JSON.parse_string(OS.get_environment("AUTOCINEMA_MYSTERIES") if OS.has_environment("AUTOCINEMA_MYSTERIES") else "[]")
+	if templates is Array:
+		for template in templates:
+			mystery_picker.add_item(template.title)
+			mystery_picker.set_item_metadata(mystery_picker.item_count - 1, template.id)
+	generator_row.add_child(mystery_picker)
+	var seed_label := add_label(generator_row, "Seed", 18, Color("a6b5bd"))
+	seed_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	seed_label.custom_minimum_size = Vector2(50, 44)
+	seed_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	seed_input = SpinBox.new()
+	seed_input.min_value = 0
+	seed_input.max_value = 2147483647
+	seed_input.value = Bridge.view.get("world_seed", 1042)
+	seed_input.custom_minimum_size = Vector2(150, 44)
+	generator_row.add_child(seed_input)
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 16)
 	column.add_child(buttons)
@@ -67,8 +96,13 @@ func _show_example() -> void:
 func _start(resume_game: bool) -> void:
 	if Bridge.busy:
 		return
-	status_label.text = "Opening the investigation…"
-	var response: Dictionary = await Bridge.call_api("/start", {"resume": resume_game})
+	status_label.text = "Preparing and checking the investigation..."
+	var request := {"resume": resume_game}
+	var selected: String = mystery_picker.get_item_metadata(mystery_picker.selected)
+	if not resume_game and not selected.is_empty():
+		request["template"] = selected
+		request["seed"] = int(seed_input.value)
+	var response: Dictionary = await Bridge.call_api("/start", request)
 	if response.has("error"):
 		status_label.text = response.error
 		return

@@ -48,12 +48,13 @@ func save_settings() -> void:
 	config.save("user://settings.cfg")
 
 func _unhandled_input(event: InputEvent) -> void:
-	if enabled and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		if event is InputEventMouseMotion:
-			rotate_y(-event.relative.x * sensitivity)
-			camera.rotation.x = clamp(camera.rotation.x - event.relative.y * sensitivity, -1.3, 1.3)
-		elif event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_F:
-			flashlight.visible=not flashlight.visible
+	if not enabled:
+		return
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F:
+		flashlight.visible = not flashlight.visible
+	elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		rotate_y(-event.relative.x * sensitivity)
+		camera.rotation.x = clamp(camera.rotation.x - event.relative.y * sensitivity, -1.3, 1.3)
 
 func _physics_process(delta: float) -> void:
 	var direction := Vector3.ZERO

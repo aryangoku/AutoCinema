@@ -1,6 +1,7 @@
 """Start a private loopback sidecar and supervise one Godot desktop process."""
 
 import argparse
+import json
 import os
 import secrets
 import shutil
@@ -14,6 +15,8 @@ from pathlib import Path
 import uvicorn
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from backend.compiler.generator import PROFILES  # noqa: E402
+from backend.compiler.package import build  # noqa: E402
 from backend.runtime.api import ROOT, Runtime, create_app  # noqa: E402
 
 
@@ -35,10 +38,22 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--smoke", action="store_true")
     parser.add_argument("--capture", action="store_true")
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument("--template", choices=sorted(PROFILES))
+    source.add_argument("--package", type=Path)
+    parser.add_argument("--seed", type=int, default=1042)
     args = parser.parse_args()
     executable = find_godot()
     directory = ROOT / "generated" / ("smoke" if args.smoke or args.capture else "desktop")
-    runtime = Runtime(directory)
+    package = (
+        build(args.template, args.seed, ROOT / "generated/worlds")
+        if args.template
+        else args.package
+    )
+    runtime = Runtime(directory, package)
+    # The reference smoke remains reproducible after playing generated worlds.
+    if (args.smoke or args.capture) and package is None:
+        runtime.start(False, "reference")
     token = secrets.token_urlsafe(32)
     listener = socket.socket()
     listener.bind(("127.0.0.1", 0))
@@ -62,6 +77,17 @@ def main() -> int:
         env = os.environ.copy()
         env["AUTOCINEMA_PORT"] = str(port)
         env["AUTOCINEMA_TOKEN"] = token
+        env["AUTOCINEMA_WORLD_TITLE"] = runtime.world["title"]
+        env["AUTOCINEMA_LOGLINE"] = runtime.world["logline"]
+        env["AUTOCINEMA_SMOKE_TEMPLATE"] = args.template or ""
+        env["AUTOCINEMA_SMOKE_SEED"] = str(args.seed)
+        env["AUTOCINEMA_MYSTERIES"] = json.dumps(
+            [{"id": key, "title": value["title"]} for key, value in PROFILES.items()]
+        )
+        if package is not None and (args.smoke or args.capture):
+            env["AUTOCINEMA_PROOF"] = str((package / "report.json").resolve())
+        else:
+            env.pop("AUTOCINEMA_PROOF", None)
         user_data = directory / "user-data"
         user_data.mkdir(exist_ok=True)
         if os.name == "nt":
