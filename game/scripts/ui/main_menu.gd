@@ -30,15 +30,25 @@ func _ready() -> void:
 	example_button.custom_minimum_size = Vector2(300, 52)
 	example_button.pressed.connect(_show_example)
 	buttons.add_child(example_button)
+	var play_button := Button.new()
+	play_button.text = "New mystery"
+	play_button.custom_minimum_size = Vector2(160, 52)
+	play_button.pressed.connect(_start.bind(false))
+	buttons.add_child(play_button)
+	var resume_button := Button.new()
+	resume_button.text = "Continue"
+	resume_button.custom_minimum_size = Vector2(140, 52)
+	resume_button.pressed.connect(_start.bind(true))
+	buttons.add_child(resume_button)
 	var quit_button := Button.new()
 	quit_button.text = "Quit"
 	quit_button.custom_minimum_size = Vector2(100, 52)
 	quit_button.pressed.connect(func() -> void: get_tree().quit())
 	buttons.add_child(quit_button)
-	status_label = add_label(column, "MILESTONE 1  /  Console mystery ready. 3D exploration is next.", 16, Color("a6b5bd"))
+	status_label = add_label(column, "Explore Blackwater Harbor. Gather evidence. Decide how the story ends.", 16, Color("a6b5bd"))
 	details = AcceptDialog.new()
 	details.title = "Blackwater Harbor - reference world"
-	details.dialog_text = "Five locations. Three characters. A mystery built around evidence.\n\nPlay the offline console mystery: python tools/dev.py play\nThe 3D game world is the next milestone."
+	details.dialog_text = "Five locations. Three characters. A mystery built around evidence.\n\nWASD to move, mouse to look, E to interact.\nJ opens the journal, I opens inventory, F5 saves, Esc pauses."
 	add_child(details)
 	example_button.grab_focus()
 
@@ -53,3 +63,14 @@ func add_label(parent: Node, text: String, font_size: int, color: Color) -> Labe
 
 func _show_example() -> void:
 	details.popup_centered(Vector2i(620, 220))
+
+func _start(resume_game: bool) -> void:
+	if Bridge.busy:
+		return
+	status_label.text = "Opening the investigation…"
+	var response: Dictionary = await Bridge.call_api("/start", {"resume": resume_game})
+	if response.has("error"):
+		status_label.text = response.error
+		return
+	Bridge.view = response
+	get_tree().change_scene_to_file("res://scenes/app/Game.tscn")

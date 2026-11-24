@@ -1,8 +1,8 @@
 # Asset and dependency policy
 
 No external artwork, audio, fonts, character models or environment packs are included.
-The menu uses Godot's built-in UI and font. World prefab IDs are symbolic declarations,
-not shipped scenes. Do not resolve generated IDs directly into file paths or URLs.
+The menu uses Godot's built-in UI and font. World prefab IDs now resolve to original procedural placeholder scenes in the
+trusted game/assets/registry.json catalog. Do not resolve generated IDs directly into file paths or URLs.
 
 Before shipping assets, maintain a trusted registry with asset_id, kind,
 repository-relative resource_path, origin URL, license identifier/text, author,

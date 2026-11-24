@@ -1,54 +1,57 @@
-# Implementation status - Milestone 1
+# Implementation status — Milestone 2
 
-AutoCinema now includes an offline console playthrough of Blackwater Harbor, backed
-by one deterministic Python Reality Engine. Godot remains a menu pending Milestone 2.
+Updated 2026-11-23. Source application 0.3.0. WorldIR schemas remain 1.0.0.
+
+The hand-authored Blackwater Harbor mystery is playable offline in first-person 3D,
+using procedural placeholder art and the existing authoritative Python Reality Engine.
 
 ## Delivered
 
-- AC-010: strict GameState, Command, Event, Result, item-holder and NPC-belief contracts;
-  pure reducer and canonical state hashing.
-- AC-011: TAKE, INSPECT/read, UNLOCK, TALK, PRESENT_EVIDENCE, TRAVEL and START_ENDING.
-  Both canonical endings are reachable through the authoritative command dispatcher.
-- AC-012: one owner per item, presence checks, evidence and ending gates, exact retry
-  idempotency, changed-payload ID rejection, optimistic versions and final endings.
-- AC-013: 53 focused engine/console tests, including randomized command sequences, failed-effect
-  rollback, concurrent connections and injected SQLite commit failure.
-- AC-014: SQLite WAL transactions, snapshots plus event tails, world-build compatibility,
-  corruption rejection, exact save/resume hashes and full deterministic replay.
+- AC-020: WASD/mouse movement, capsule collision, camera interaction ray, prompts,
+  inventory, evidence journal, dialogue subtitles, pause and save controls.
+- AC-021: all five reference locations, with a harbor/lighthouse silhouette, warm tavern,
+  lighthouse grounds/interior and archive shelves. Traversal uses labeled portals.
+- AC-022: trusted registry for all 13 fixture prefab IDs, approved resource paths and
+  original placeholder asset attribution. Missing resources fail startup.
+- AC-023: authenticated loopback RuntimeBridge, one launcher-supervised sidecar,
+  canonical command dispatch, redacted state, movement/proximity/obstacle checks.
+- AC-024: three static NPCs, authored fallback dialogue and evidence-gated confrontation.
+- AC-025: lighthouse door gate plus tested collision-free paths and interaction rays
+  to all critical props. Both endings execute through the 3D client and real engine.
 
-Milestone 0 contracts, validator, 50 earlier tests, CI configuration and Godot menu
-are preserved. Schema versions remain 1.0.0; application version is now 0.2.0.
+## Verification actually executed
 
-## Verification
+- `python tools/dev.py check`: 120 Python tests passed; Ruff lint/format, mypy
+  (17 source files), fixture validation and secrets scanning passed.
+- `python tools/launch_game.py --smoke`: menu-to-game launch; movement through Godot
+  collision geometry and server validation; camera target rays; all five locations;
+  inventory/journal panels; both endings; checkpoint and resume passed.
+- `python tools/dev.py godot-test`: headless import and menu/dialog smoke passed.
+- `python tools/launch_game.py --capture`: OpenGL frame rendered and visually reviewed.
+- Environment: Windows, Python 3.13.1, Godot 4.7.2.stable.official.ed1daf0bf.
+- Hosted CI is configured for the new integration smoke test but was not run here.
 
-- `python tools/dev.py check`: 101 tests passed, Ruff lint/format passed, mypy
-  passed (14 source files), canonical fixture passed.
-- Two subsequent console integration tests passed (save/resume and missing-save errors).
-  Total: 103 tests verified. The initial 51-test engine suite also passed independently.
-- Secrets scan passed with the new engine files tracked.
-- `python tools/dev.py demo`: both ending routes passed, including checkpoint/close/reopen
-  and full replay comparison. Truth route used 15 accepted commands; unresolved used one.
-- `python tools/dev.py godot-test`: headless import and menu/dialog smoke test passed on
-  Godot 4.7.2.stable.official.ed1daf0bf.
-- An initial combined run was interrupted when Windows sandbox networking blocked
-  asyncio socket-pair setup in the existing health test. After network permission
-  was granted, the full check completed successfully.
-- Local environment: Windows and Python 3.13.1. Hosted CI has not been run.
+The first navigation run exposed colliding decorative floor seams. The seams now have
+no collision; full navigation tests were rerun successfully. No performance benchmark
+or cross-platform desktop export is claimed.
 
-## Play
+## Run
 
-Double-click `Play AutoCinema.cmd` on Windows, or run
-`.venv/Scripts/python.exe tools/dev.py play` from the repository root.
-The console prints the session ID needed to resume with `tools/play_console.py --session ID`.
-Every accepted command is committed; `s` writes a checkpoint and `q` saves and exits.
+Double-click `Play 3D.cmd`, then New mystery or Continue. Alternatively:
+`.venv/Scripts/python.exe tools/launch_game.py` from the repository root.
+The launcher finds this workspace's portable Godot or uses GODOT_BIN / PATH.
 
-## Limits
+WASD moves, mouse looks, E interacts, J opens journal, I inventory, F5 saves, Esc pauses.
+Accepted story actions autosave in `generated/desktop/`. Continue restores progress and
+places the player at the current location's safe entrance. New mystery starts a new
+session; old sessions remain in SQLite. Console play is still available separately.
 
-No 3D movement or scene assembly yet. No model generation, cloud service, voice, physical
-interaction-range checks, save-slot rewind or Godot sidecar integration. Dialogue is
-an authored offline fallback; NPC knowledge-filtered generative dialogue is later work.
-The two authored routes are verified; this is not exhaustive solvability verification
-of arbitrary generated worlds. Checksums detect corruption, not malicious local rewriting.
+## Limits and next step
 
-Next smallest ticket: AC-020, first-person Godot movement, interaction ray/prompts,
-inventory, journal and subtitles, connected to this authoritative engine.
+Art is placeholder geometry, not production characters or environments. No procedural
+story generation, voice, cinematics, open-world streaming, historical save slots or
+standalone executable packaging yet. Flat-room server movement checks are intentionally
+bounded to this reference layout. Physical position resets on resume. No full generated-
+world solvability guarantee is claimed from the two authored witness routes.
+
+Next smallest ticket: AC-030, deterministic mystery-template generation with no LLM.

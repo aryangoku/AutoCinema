@@ -73,7 +73,7 @@ def main() -> None:
         run(sys.executable, "tools/play_console.py", "--demo", "truth")
         run(sys.executable, "tools/play_console.py", "--demo", "unresolved")
     elif args.command == "game":
-        run(godot(), "--path", "game")
+        run(sys.executable, "tools/launch_game.py")
     else:
         executable = godot()
         run(executable, "--headless", "--path", "game", "--editor", "--import", "--quit")

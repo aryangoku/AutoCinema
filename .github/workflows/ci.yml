@@ -37,4 +37,6 @@ jobs:
           unzip "$asset" -d godot
           chmod +x "godot/Godot_v${version}-stable_linux.x86_64"
           echo "GODOT_BIN=$RUNNER_TEMP/godot/Godot_v${version}-stable_linux.x86_64" >> "$GITHUB_ENV"
+      - run: python -m pip install -r requirements.lock
       - run: python tools/dev.py godot-test
+      - run: python tools/launch_game.py --smoke

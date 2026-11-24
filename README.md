@@ -1,10 +1,36 @@
 # AutoCinema
 
-An original story-to-playable 3D mystery project. **Milestone 1 is implemented:**
-a deterministic Reality Engine, an offline console mystery with two endings, SQLite
-save/resume and verified replay. Godot currently provides the desktop menu; 3D
-exploration is the next milestone. No model account, API key, or network is needed
-for validation or the menu after installing the development tools.
+An original story-to-playable 3D mystery project. **Milestone 2 is implemented:**
+a first-person, offline Blackwater Harbor prototype with five locations, three NPCs,
+clues, inventory, journal, authored dialogue, two endings, and SQLite save/resume.
+The art is procedural placeholder geometry. AI story generation is a later milestone.
+
+## Play in 3D (Windows)
+
+Double-click **Play 3D.cmd** in this folder. Choose **New mystery** or **Continue**.
+The launcher starts a private Python sidecar, launches Godot, and stops the sidecar
+when the game exits. Both must run together. This source build requires the installed
+Python environment and Godot 4.7.2; it is not a standalone packaged executable.
+
+Or, from the repository root:
+
+```powershell
+.venv/Scripts/python.exe tools/launch_game.py
+```
+
+Set `GODOT_BIN` to the Godot executable if it is not on PATH. This workspace also
+recognizes its existing portable engine under `../../work/godot/`.
+
+- WASD: walk; mouse: look; E: choose an action on the object under the crosshair.
+- J: evidence journal; I: inventory; F5: save; Esc: pause or close a panel.
+- Walk up to the labeled destination markers and interact to travel.
+- The lighthouse interior stays locked until you find and use the key.
+- All accepted story actions autosave. Continue resumes the last desktop session.
+  Position resets to a safe entrance; collected evidence and story progress persist.
+- Desktop saves live in `generated/desktop/`, separate from console and test saves.
+
+No internet or model account is needed to play. The local socket connection is required;
+restricted runners must allow loopback sockets.
 
 ## Play the console mystery
 
@@ -49,10 +75,8 @@ $env:GODOT_BIN = 'C:\path\to\Godot_v4.7.2-stable_win64_console.exe'
 .venv/Scripts/python.exe tools/dev.py game
 ```
 
-Alternatively import `game/project.godot` in Godot 4.7.2 and press F6 on
-`scenes/app/MainMenu.tscn`, or F5 to run the project. The menu opens a reference
-mystery information dialog and supports Quit. It deliberately does not offer
-nonfunctional 3D gameplay buttons. Use the console command above to play now.
+Opening `game/project.godot` directly runs the menu. To play, use the launcher so
+Godot receives its per-launch local authentication token and port.
 
 On Linux/macOS use `.venv/bin/python` and `export GODOT_BIN=/path/to/godot`.
 The lock contains exact direct and transitive dependency versions; platform wheels
@@ -71,6 +95,7 @@ will require per-session authentication when introduced.
 - `python tools/dev.py check`: Ruff lint/format, mypy, pytest, reference validation, secrets scan.
 - `python tools/dev.py test`: Python tests.
 - `python tools/dev.py format`: automatic Python formatting and import cleanup.
+- `python tools/launch_game.py --smoke`: 3D traversal, raycast, two-ending and save/resume integration test.
 - `python tools/dev.py godot-test`: exact-version check, headless import, menu interaction smoke test.
 - `python tools/validate_world.py examples/blackwater_harbor.json`: JSON validation report.
 
@@ -85,6 +110,8 @@ and licensed meshes are later work.
 - `backend/validator/`: JSON Schema adapter and semantic checks.
 - `backend/app/`: FastAPI health endpoint, Pydantic response contract.
 - `backend/engine/`: pure reducer, typed state/commands/events, SQLite persistence and replay.
+- `backend/runtime/`: authenticated local API, asset registry checks, movement and proximity validation.
+- `game/scripts/world/`: first-person controller, procedural locations, interactions and UI.
 - `tools/play_console.py`: interactive mystery and verified ending demonstrations.
 - `schemas/`: original six interchange schemas from the supplied specification.
 - `examples/`: canonical Blackwater Harbor world, preserved without story changes.
@@ -100,11 +127,11 @@ are not implemented claims. Implementation status is in `docs/IMPLEMENTATION_STA
 
 Godot is the view/controller. The Python Reality Engine owns authoritative
 state; every inventory, fact, door and ending change must pass a typed command.
-Generated JSON is data, never executable code. The menu loads no hidden truth.
+Generated JSON is data, never executable code. The game receives only a player projection, never the hidden world truth.
 The WorldIR schema is authoritative; the Python adapter uses it directly instead
 of maintaining a second hand-written copy of the model rules.
 
-Next: Milestone 2, the first playable Godot 3D slice connected to this engine.
+Next: Milestone 3, deterministic world compilation and solvability checking.
 Runtime choices and limits are documented in `docs/ADR_001_REALITY_ENGINE.md`.
 
 ## Troubleshooting restricted environments

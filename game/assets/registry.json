@@ -1,0 +1,67 @@
+{
+  "scene_harbor": {
+    "kind": "location",
+    "resource": "res://scenes/prefabs/scene_harbor.tscn",
+    "license": "Original procedural placeholder; no external assets"
+  },
+  "scene_tavern": {
+    "kind": "location",
+    "resource": "res://scenes/prefabs/scene_tavern.tscn",
+    "license": "Original procedural placeholder; no external assets"
+  },
+  "scene_lighthouse_ext": {
+    "kind": "location",
+    "resource": "res://scenes/prefabs/scene_lighthouse_ext.tscn",
+    "license": "Original procedural placeholder; no external assets"
+  },
+  "scene_lighthouse_int": {
+    "kind": "location",
+    "resource": "res://scenes/prefabs/scene_lighthouse_int.tscn",
+    "license": "Original procedural placeholder; no external assets"
+  },
+  "scene_archive": {
+    "kind": "location",
+    "resource": "res://scenes/prefabs/scene_archive.tscn",
+    "license": "Original procedural placeholder; no external assets"
+  },
+  "npc_innkeeper": {
+    "kind": "npc",
+    "resource": "res://scenes/prefabs/npc_innkeeper.tscn",
+    "license": "Original procedural placeholder; no external assets"
+  },
+  "npc_dockhand": {
+    "kind": "npc",
+    "resource": "res://scenes/prefabs/npc_dockhand.tscn",
+    "license": "Original procedural placeholder; no external assets"
+  },
+  "npc_archivist": {
+    "kind": "npc",
+    "resource": "res://scenes/prefabs/npc_archivist.tscn",
+    "license": "Original procedural placeholder; no external assets"
+  },
+  "prop_manifest": {
+    "kind": "prop",
+    "resource": "res://scenes/prefabs/prop_manifest.tscn",
+    "license": "Original procedural placeholder; no external assets"
+  },
+  "prop_iron_key": {
+    "kind": "prop",
+    "resource": "res://scenes/prefabs/prop_iron_key.tscn",
+    "license": "Original procedural placeholder; no external assets"
+  },
+  "prop_power_cable": {
+    "kind": "prop",
+    "resource": "res://scenes/prefabs/prop_power_cable.tscn",
+    "license": "Original procedural placeholder; no external assets"
+  },
+  "prop_journal": {
+    "kind": "prop",
+    "resource": "res://scenes/prefabs/prop_journal.tscn",
+    "license": "Original procedural placeholder; no external assets"
+  },
+  "prop_archive_note": {
+    "kind": "prop",
+    "resource": "res://scenes/prefabs/prop_archive_note.tscn",
+    "license": "Original procedural placeholder; no external assets"
+  }
+}

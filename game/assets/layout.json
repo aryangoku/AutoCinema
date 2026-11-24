@@ -1,0 +1,215 @@
+{
+  "loc_harbor": {
+    "prefab_id": "scene_harbor",
+    "objects": [
+      {
+        "id": "item_manifest",
+        "prefab_id": "prop_manifest",
+        "name": "Shipping Manifest",
+        "position": [
+          -4,
+          0,
+          -3
+        ]
+      },
+      {
+        "id": "npc_marcus",
+        "prefab_id": "npc_dockhand",
+        "name": "Marcus",
+        "position": [
+          3,
+          0,
+          -3
+        ]
+      },
+      {
+        "id": "loc_tavern",
+        "prefab_id": "portal",
+        "name": "The Salt Lantern Tavern",
+        "position": [
+          -8,
+          0,
+          1
+        ],
+        "door_id": null
+      },
+      {
+        "id": "loc_lighthouse_ext",
+        "prefab_id": "portal",
+        "name": "Lighthouse Grounds",
+        "position": [
+          8,
+          0,
+          1
+        ],
+        "door_id": null
+      },
+      {
+        "id": "loc_archive",
+        "prefab_id": "portal",
+        "name": "Town Archive",
+        "position": [
+          0,
+          0,
+          -8
+        ],
+        "door_id": null
+      },
+      {
+        "id": "loc_harbor",
+        "prefab_id": "portal",
+        "name": "Leave Blackwater Harbor",
+        "position": [
+          6,
+          0,
+          -6
+        ]
+      }
+    ]
+  },
+  "loc_tavern": {
+    "prefab_id": "scene_tavern",
+    "objects": [
+      {
+        "id": "item_key",
+        "prefab_id": "prop_iron_key",
+        "name": "Rusty Iron Key",
+        "position": [
+          -4,
+          0,
+          -3
+        ]
+      },
+      {
+        "id": "npc_elena",
+        "prefab_id": "npc_innkeeper",
+        "name": "Elena",
+        "position": [
+          3,
+          0,
+          -3
+        ]
+      },
+      {
+        "id": "loc_harbor",
+        "prefab_id": "portal",
+        "name": "Old Harbor",
+        "position": [
+          -8,
+          0,
+          1
+        ],
+        "door_id": null
+      }
+    ]
+  },
+  "loc_lighthouse_ext": {
+    "prefab_id": "scene_lighthouse_ext",
+    "objects": [
+      {
+        "id": "item_cable",
+        "prefab_id": "prop_power_cable",
+        "name": "New Power Cable",
+        "position": [
+          -4,
+          0,
+          -3
+        ]
+      },
+      {
+        "id": "loc_harbor",
+        "prefab_id": "portal",
+        "name": "Old Harbor",
+        "position": [
+          -8,
+          0,
+          1
+        ],
+        "door_id": null
+      },
+      {
+        "id": "loc_lighthouse_int",
+        "prefab_id": "portal",
+        "name": "Lighthouse Interior",
+        "position": [
+          8,
+          0,
+          1
+        ],
+        "door_id": "door_lighthouse"
+      },
+      {
+        "id": "door_lighthouse",
+        "prefab_id": "door",
+        "name": "Lighthouse lock",
+        "position": [
+          4,
+          0,
+          -5
+        ]
+      }
+    ]
+  },
+  "loc_lighthouse_int": {
+    "prefab_id": "scene_lighthouse_int",
+    "objects": [
+      {
+        "id": "item_journal",
+        "prefab_id": "prop_journal",
+        "name": "Keeper Journal",
+        "position": [
+          -4,
+          0,
+          -3
+        ]
+      },
+      {
+        "id": "loc_lighthouse_ext",
+        "prefab_id": "portal",
+        "name": "Lighthouse Grounds",
+        "position": [
+          -8,
+          0,
+          1
+        ],
+        "door_id": "door_lighthouse"
+      }
+    ]
+  },
+  "loc_archive": {
+    "prefab_id": "scene_archive",
+    "objects": [
+      {
+        "id": "item_archive_note",
+        "prefab_id": "prop_archive_note",
+        "name": "Archive Note",
+        "position": [
+          -4,
+          0,
+          -3
+        ]
+      },
+      {
+        "id": "npc_ada",
+        "prefab_id": "npc_archivist",
+        "name": "Ada",
+        "position": [
+          3,
+          0,
+          -3
+        ]
+      },
+      {
+        "id": "loc_harbor",
+        "prefab_id": "portal",
+        "name": "Old Harbor",
+        "position": [
+          -8,
+          0,
+          1
+        ],
+        "door_id": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,250 @@
+extends Node3D
+const PlayerScript = preload("res://scripts/world/player.gd")
+const ObjectScript = preload("res://scripts/world/object.gd")
+var player: CharacterBody3D
+var room: Node3D
+var objects_root: Node3D
+var registry: Dictionary
+var view: Dictionary = {}
+var heading: Label
+var prompt: Label
+var subtitle: Label
+var info: Label
+var panel: PanelContainer
+var choices: VBoxContainer
+var sync_time := 0.0
+var sequence := 0
+var session_nonce := Crypto.new().generate_random_bytes(16).hex_encode()
+var testing := false
+var loaded := false
+
+func _ready() -> void:
+	registry = JSON.parse_string(FileAccess.get_file_as_string("res://assets/registry.json"))
+	build_ui()
+	player = CharacterBody3D.new()
+	player.set_script(PlayerScript)
+	add_child(player)
+	if Bridge.view.is_empty():
+		var result: Dictionary = await Bridge.call_api("/start", {"resume": false})
+		if result.has("error"):
+			subtitle.text = result.error
+			return
+		Bridge.view = result
+	apply_view(Bridge.view, true)
+	loaded = true
+
+func label(text: String, size: int = 20) -> Label:
+	var node := Label.new()
+	node.text = text
+	node.add_theme_font_size_override("font_size", size)
+	node.add_theme_color_override("font_color", Color("efe8d7"))
+	return node
+
+func build_ui() -> void:
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	var root := Control.new()
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(root)
+	heading = label("BLACKWATER HARBOR", 28)
+	heading.position = Vector2(28, 22)
+	root.add_child(heading)
+	info = label("WASD  Move     Mouse  Look     E  Interact     J  Journal     I  Inventory     F5  Save     Esc  Pause", 16)
+	info.position = Vector2(28, 64)
+	root.add_child(info)
+	var cross := label("+", 24)
+	cross.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	root.add_child(cross)
+	prompt = label("", 20)
+	prompt.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	prompt.offset_left = -300
+	prompt.offset_right = 300
+	prompt.offset_top = -110
+	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	root.add_child(prompt)
+	subtitle = label("Find evidence. Follow the light.", 18)
+	subtitle.position = Vector2(28, 670)
+	subtitle.size = Vector2(1200, 50)
+	subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	root.add_child(subtitle)
+	panel = PanelContainer.new()
+	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	panel.offset_left = -310
+	panel.offset_right = 310
+	panel.offset_top = -240
+	panel.offset_bottom = 240
+	root.add_child(panel)
+	var margin := MarginContainer.new()
+	for side in ["left", "right", "top", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 24)
+	panel.add_child(margin)
+	choices = VBoxContainer.new()
+	choices.add_theme_constant_override("separation", 12)
+	margin.add_child(choices)
+	panel.hide()
+
+func approved_scene(asset_id: String) -> Node3D:
+	if not registry.has(asset_id):
+		push_error("Unknown asset ID: " + asset_id)
+		return null
+	var path: String = registry[asset_id].resource
+	if not path.begins_with("res://scenes/prefabs/") or ".." in path or not ResourceLoader.exists(path):
+		push_error("Missing approved resource")
+		return null
+	return load(path).instantiate()
+
+func apply_view(data: Dictionary, force_room: bool = false) -> void:
+	var changed: bool = view.is_empty() or data.location.id != view.location.id or force_room
+	view = data
+	Bridge.view = data
+	if changed:
+		if room:
+			remove_child(room)
+			room.queue_free()
+		room = approved_scene(view.prefab_id)
+		if room == null:
+			subtitle.text = "A required scene is missing. Reinstall the project assets."
+			return
+		add_child(room)
+		player.position = Vector3(view.position[0], 0.05, view.position[1])
+		player.rotation = Vector3.ZERO
+		player.camera.rotation = Vector3.ZERO
+	if objects_root:
+		remove_child(objects_root)
+		objects_root.queue_free()
+	objects_root = Node3D.new()
+	add_child(objects_root)
+	for object in view.objects:
+		var node: Node3D
+		if object.prefab_id in ["portal", "door"]:
+			node = Node3D.new()
+			node.set_script(ObjectScript)
+			node.object_kind = object.prefab_id
+		else:
+			node = approved_scene(object.prefab_id)
+			if node == null:
+				continue
+		node.entity_id = object.id
+		node.display_name = object.name
+		if object.get("door_id") != null and view.doors.get(object.door_id) != "open":
+			node.display_name += " [locked]"
+		node.position = Vector3(object.position[0], 0, object.position[2])
+		objects_root.add_child(node)
+	heading.text = view.location.name.to_upper()
+	if view.has("ending"):
+		open_panel(view.ending.name)
+		var summary := label(view.ending.summary, 20)
+		summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		summary.custom_minimum_size.x = 540
+		choices.add_child(summary)
+		button("Return to menu", return_to_menu)
+	else:
+		close_panel()
+
+func _process(delta: float) -> void:
+	if not loaded or testing:
+		return
+	sync_time += delta
+	if not panel.visible and not Bridge.busy and sync_time > 0.18:
+		sync_time = 0
+		await sync_pose()
+	if not panel.visible:
+		var target: String = player.target()
+		prompt.text = ""
+		for object in view.objects:
+			if object.id == target:
+				prompt.text = "[E]  " + object.name
+
+func sync_pose() -> void:
+	var response: Dictionary = await Bridge.call_api("/move", {"x": player.position.x, "z": player.position.z, "location_id": view.location.id})
+	if response.has("error"):
+		subtitle.text = response.error
+	elif not response.ok:
+		player.position.x = response.position[0]
+		player.position.z = response.position[1]
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not loaded or not event is InputEventKey or not event.pressed or event.echo:
+		return
+	if event.keycode == KEY_ESCAPE:
+		if panel.visible and not view.has("ending"):
+			close_panel()
+		else:
+			open_panel("Investigation paused")
+			button("Continue", close_panel)
+			button("Save progress", save_game)
+			button("Return to menu", return_to_menu)
+	elif not panel.visible and event.keycode == KEY_E and not Bridge.busy:
+		var target: String = player.target()
+		if target != "":
+			await sync_pose()
+			open_panel("Choose an action")
+			var count := 0
+			for action in view.commands:
+				if action.target_id == target:
+					button(action.label, perform_action.bind(action))
+					count += 1
+			if count == 0:
+				choices.add_child(label("Nothing available yet. Look for more evidence.", 17))
+			button("Back", close_panel)
+	elif not panel.visible and event.keycode in [KEY_J, KEY_I]:
+		open_panel("Evidence journal" if event.keycode == KEY_J else "Inventory")
+		if event.keycode == KEY_J:
+			if view.known_facts.is_empty():
+				choices.add_child(label("No evidence discovered yet.", 18))
+			for fact in view.known_facts:
+				var text := label("â€¢ " + fact.text, 18)
+				text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				choices.add_child(text)
+		else:
+			choices.add_child(label("Empty" if view.inventory.is_empty() else "\n".join(view.inventory), 20))
+		button("Back", close_panel)
+	elif event.keycode == KEY_F5 and not Bridge.busy:
+		save_game()
+
+func open_panel(title: String) -> void:
+	for child in choices.get_children():
+		choices.remove_child(child)
+		child.queue_free()
+	choices.add_child(label(title, 26))
+	panel.show()
+	player.enabled = false
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+func close_panel() -> void:
+	panel.hide()
+	player.enabled = true
+	if not testing:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+func button(text: String, callback: Callable) -> void:
+	var node := Button.new()
+	node.text = text
+	node.custom_minimum_size.y = 42
+	node.pressed.connect(callback)
+	choices.add_child(node)
+
+func perform_action(action: Dictionary) -> Dictionary:
+	if Bridge.busy:
+		return {"ok": false}
+	sequence += 1
+	var response: Dictionary = await Bridge.call_api("/command", {"command_id": session_nonce + ":" + str(sequence), "session_id": view.session_id, "expected_state_version": int(view.state_version), "actor_id": "player", "action_id": action.action_id, "target_id": action.target_id, "args": {}})
+	if response.has("error"):
+		subtitle.text = response.error
+		return {"ok": false}
+	subtitle.text = response.message
+	apply_view(response.view)
+	return response
+
+func save_game() -> void:
+	if Bridge.busy:
+		return
+	var response: Dictionary = await Bridge.call_api("/save", {})
+	subtitle.text = response.get("message", response.get("error", "Save unavailable"))
+
+func return_to_menu() -> void:
+	if Bridge.busy:
+		return
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	get_tree().change_scene_to_file("res://scenes/app/MainMenu.tscn")
