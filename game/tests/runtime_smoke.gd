@@ -2,6 +2,7 @@ extends SceneTree
 var game: Node3D
 var bridge: Node
 var failed := false
+var captured: Dictionary = {}
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -59,6 +60,26 @@ func run() -> void:
 	game.testing = true
 	await physics_frame
 	game.player.set_physics_process(false)
+	if not check(game.room.get_child_count()>30, "Environment detail did not load"):
+		return
+	game.show_settings()
+	var motion: CheckButton = game.choices.get_child(1)
+	var previous_motion: bool = game.player.camera_motion
+	motion.button_pressed=not previous_motion
+	if not check(game.player.camera_motion==not previous_motion, "Camera comfort toggle failed"):
+		return
+	motion.button_pressed=previous_motion
+	game.close_panel()
+	Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
+	var torch_key := InputEventKey.new()
+	torch_key.keycode=KEY_F
+	torch_key.pressed=true
+	game.player._unhandled_input(torch_key)
+	if not check(game.player.flashlight.visible, "Torch did not switch on"):
+		return
+	game.player._unhandled_input(torch_key)
+	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
+	await capture_location()
 	var route := [
 		["act_read_manifest", "item_manifest"],
 		["travel:loc_archive", "loc_archive"],
@@ -87,6 +108,7 @@ func run() -> void:
 			return
 		await physics_frame
 		print("PASS 3D action: " + step[0])
+		await capture_location()
 		if step[0] == "act_take_key":
 			var inventory_key := InputEventKey.new()
 			inventory_key.keycode = KEY_I
@@ -120,3 +142,12 @@ func run() -> void:
 		return
 	print("PASS: five 3D rooms, physics paths, interaction rays, both endings, save/resume")
 	quit(0)
+
+func capture_location() -> void:
+	if DisplayServer.get_name()=="headless" or captured.has(game.view.location.id):
+		return
+	captured[game.view.location.id]=true
+	await process_frame
+	await RenderingServer.frame_post_draw
+	var path: String="res://../generated/"+game.view.location.id+"-cinematic.png"
+	root.get_texture().get_image().save_png(path)

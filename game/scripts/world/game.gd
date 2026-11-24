@@ -17,10 +17,18 @@ var sequence := 0
 var session_nonce := Crypto.new().generate_random_bytes(16).hex_encode()
 var testing := false
 var loaded := false
+var objective: Label
+var ambience: AudioStreamPlayer
+var fade: ColorRect
+var reticle: Label
 
 func _ready() -> void:
 	registry = JSON.parse_string(FileAccess.get_file_as_string("res://assets/registry.json"))
 	build_ui()
+	ambience=AudioStreamPlayer.new()
+	ambience.volume_db=-22
+	ambience.finished.connect(func() -> void: ambience.play())
+	add_child(ambience)
 	player = CharacterBody3D.new()
 	player.set_script(PlayerScript)
 	add_child(player)
@@ -47,13 +55,29 @@ func build_ui() -> void:
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(root)
+	var top_shade := ColorRect.new()
+	top_shade.color=Color(0.018,0.03,0.035,0.6)
+	top_shade.size=Vector2(1280,132)
+	top_shade.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	root.add_child(top_shade)
+	var bottom_shade := ColorRect.new()
+	bottom_shade.color=Color(0.018,0.03,0.035,0.6)
+	bottom_shade.position=Vector2(0,654)
+	bottom_shade.size=Vector2(1280,66)
+	bottom_shade.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	root.add_child(bottom_shade)
 	heading = label("BLACKWATER HARBOR", 28)
 	heading.position = Vector2(28, 22)
 	root.add_child(heading)
-	info = label("WASD  Move     Mouse  Look     E  Interact     J  Journal     I  Inventory     F5  Save     Esc  Pause", 16)
+	info = label("WASD Move  •  Shift Walk faster  •  E Interact  •  J Journal  •  I Inventory  •  F Torch  •  Esc Pause", 16)
 	info.position = Vector2(28, 64)
 	root.add_child(info)
-	var cross := label("+", 24)
+	objective=label("",18)
+	objective.position=Vector2(28,96)
+	objective.add_theme_color_override("font_color",Color("cfb989"))
+	root.add_child(objective)
+	var cross := label("·", 28)
+	reticle=cross
 	cross.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	root.add_child(cross)
 	prompt = label("", 20)
@@ -82,7 +106,18 @@ func build_ui() -> void:
 	choices = VBoxContainer.new()
 	choices.add_theme_constant_override("separation", 12)
 	margin.add_child(choices)
+	var panel_style := StyleBoxFlat.new()
+	panel_style.bg_color=Color(0.045,0.06,0.065,0.97)
+	panel_style.border_color=Color("8a7959")
+	panel_style.set_border_width_all(1)
+	panel_style.set_corner_radius_all(6)
+	panel.add_theme_stylebox_override("panel",panel_style)
 	panel.hide()
+	fade=ColorRect.new()
+	fade.color=Color(0.025,0.04,0.05,0)
+	fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	fade.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	root.add_child(fade)
 
 func approved_scene(asset_id: String) -> Node3D:
 	if not registry.has(asset_id):
@@ -110,6 +145,11 @@ func apply_view(data: Dictionary, force_room: bool = false) -> void:
 		player.position = Vector3(view.position[0], 0.05, view.position[1])
 		player.rotation = Vector3.ZERO
 		player.camera.rotation = Vector3.ZERO
+		ambience.stream=load("res://assets/audio/coast.wav") if view.location.id in ["loc_harbor","loc_lighthouse_ext"] else load("res://assets/audio/roomtone.wav")
+		ambience.play()
+		if not testing:
+			fade.color.a=1.0
+			create_tween().tween_property(fade,"color:a",0.0,0.55)
 	if objects_root:
 		remove_child(objects_root)
 		objects_root.queue_free()
@@ -132,6 +172,7 @@ func apply_view(data: Dictionary, force_room: bool = false) -> void:
 		node.position = Vector3(object.position[0], 0, object.position[2])
 		objects_root.add_child(node)
 	heading.text = view.location.name.to_upper()
+	update_objective()
 	if view.has("ending"):
 		open_panel(view.ending.name)
 		var summary := label(view.ending.summary, 20)
@@ -152,6 +193,7 @@ func _process(delta: float) -> void:
 	if not panel.visible:
 		var target: String = player.target()
 		prompt.text = ""
+		reticle.modulate=Color("cfb989") if target!="" else Color("e9e5da")
 		for object in view.objects:
 			if object.id == target:
 				prompt.text = "[E]  " + object.name
@@ -174,12 +216,17 @@ func _unhandled_input(event: InputEvent) -> void:
 			open_panel("Investigation paused")
 			button("Continue", close_panel)
 			button("Save progress", save_game)
+			button("Settings", show_settings)
 			button("Return to menu", return_to_menu)
 	elif not panel.visible and event.keycode == KEY_E and not Bridge.busy:
 		var target: String = player.target()
 		if target != "":
 			await sync_pose()
-			open_panel("Choose an action")
+			var target_name := "Investigate"
+			for object in view.objects:
+				if object.id==target:
+					target_name=object.name
+			open_panel(target_name)
 			var count := 0
 			for action in view.commands:
 				if action.target_id == target:
@@ -234,6 +281,9 @@ func perform_action(action: Dictionary) -> Dictionary:
 		subtitle.text = response.error
 		return {"ok": false}
 	subtitle.text = response.message
+	if response.ok:
+		var readable := {"INSPECT":"Evidence recorded in your journal.","TAKE":"Item added to your inventory.","UNLOCK":"The lighthouse door is now unlocked.","TRAVEL":"", "PRESENT EVIDENCE":"Elena confirms what the evidence suggests. A new fact is in your journal."}
+		subtitle.text=readable.get(response.message,response.message)
 	apply_view(response.view)
 	return response
 
@@ -248,3 +298,42 @@ func return_to_menu() -> void:
 		return
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	get_tree().change_scene_to_file("res://scenes/app/MainMenu.tscn")
+
+func update_objective() -> void:
+	var facts: Array = view.known_facts.map(func(f: Dictionary) -> String: return f.id)
+	if view.has("ending"):
+		objective.text="Investigation concluded"
+	elif "fact_elena_helped" in facts:
+		objective.text="The truth is within reach. Speak with Elena."
+	elif ["fact_manifest_after_disappearance","fact_recent_maintenance","fact_keeper_planned_escape"].all(func(id: String) -> bool: return id in facts):
+		objective.text="You have enough evidence. Return to Elena at the tavern."
+	elif not "fact_manifest_after_disappearance" in facts:
+		objective.text="Investigate the shipping manifest at the harbor."
+	elif view.inventory.is_empty():
+		objective.text="Visit the Salt Lantern tavern. Find a way into the lighthouse."
+	elif not "fact_recent_maintenance" in facts:
+		objective.text="Examine the new cable on the lighthouse grounds."
+	else:
+		objective.text="Unlock the lighthouse and search the keeper's quarters."
+
+func show_settings() -> void:
+	open_panel("Comfort & sound")
+	var motion := CheckButton.new()
+	motion.text="Subtle walking camera motion"
+	motion.button_pressed=player.camera_motion
+	motion.toggled.connect(func(value: bool) -> void: player.camera_motion=value; player.save_settings())
+	choices.add_child(motion)
+	var mute := CheckButton.new()
+	mute.text="Mute audio"
+	mute.button_pressed=AudioServer.is_bus_mute(0)
+	mute.toggled.connect(func(value: bool) -> void: AudioServer.set_bus_mute(0,value); player.save_settings())
+	choices.add_child(mute)
+	choices.add_child(label("Mouse sensitivity",18))
+	var sensitivity := HSlider.new()
+	sensitivity.min_value=0.0008
+	sensitivity.max_value=0.006
+	sensitivity.step=0.0001
+	sensitivity.value=player.sensitivity
+	sensitivity.value_changed.connect(func(value: float) -> void: player.sensitivity=value; player.save_settings())
+	choices.add_child(sensitivity)
+	button("Back to investigation",close_panel)

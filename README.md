@@ -3,7 +3,11 @@
 An original story-to-playable 3D mystery project. **Milestone 2 is implemented:**
 a first-person, offline Blackwater Harbor prototype with five locations, three NPCs,
 clues, inventory, journal, authored dialogue, two endings, and SQLite save/resume.
-The art is procedural placeholder geometry. AI story generation is a later milestone.
+The current 0.4.0 presentation pass uses a grounded cinematic direction: weathered
+materials, fog and animated water, a rotating lighthouse light, furnished warm interiors,
+recognizable clue props, clothed procedural characters, and synthesized ambience.
+This is original procedural art, not scanned assets or photorealistic character animation.
+AI story generation is a later milestone.
 
 ## Play in 3D (Windows)
 
@@ -23,6 +27,8 @@ recognizes its existing portable engine under `../../work/godot/`.
 
 - WASD: walk; mouse: look; E: choose an action on the object under the crosshair.
 - J: evidence journal; I: inventory; F5: save; Esc: pause or close a panel.
+- F: torch; Shift: walk faster. Pause → Settings controls mouse sensitivity, sound,
+  and optional subtle camera motion (off by default). Preferences persist locally.
 - Walk up to the labeled destination markers and interact to travel.
 - The lighthouse interior stays locked until you find and use the key.
 - All accepted story actions autosave. Continue resumes the last desktop session.
@@ -95,6 +101,8 @@ will require per-session authentication when introduced.
 - `python tools/dev.py check`: Ruff lint/format, mypy, pytest, reference validation, secrets scan.
 - `python tools/dev.py test`: Python tests.
 - `python tools/dev.py format`: automatic Python formatting and import cleanup.
+- `python tools/launch_game.py --capture`: run the visible integration route and save five scene previews in generated/.
+- `python tools/generate_audio.py`: regenerate original procedural sound assets.
 - `python tools/launch_game.py --smoke`: 3D traversal, raycast, two-ending and save/resume integration test.
 - `python tools/dev.py godot-test`: exact-version check, headless import, menu interaction smoke test.
 - `python tools/validate_world.py examples/blackwater_harbor.json`: JSON validation report.
@@ -131,7 +139,9 @@ Generated JSON is data, never executable code. The game receives only a player p
 The WorldIR schema is authoritative; the Python adapter uses it directly instead
 of maintaining a second hand-written copy of the model rules.
 
-Next: Milestone 3, deterministic world compilation and solvability checking.
+The latest user-directed pass prioritized atmosphere and game feel over story generation.
+Next: deterministic world compilation and solvability checking, or a further art/animation
+pass once this reference mystery is reviewed.
 Runtime choices and limits are documented in `docs/ADR_001_REALITY_ENGINE.md`.
 
 ## Troubleshooting restricted environments

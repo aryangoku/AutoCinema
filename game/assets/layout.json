@@ -65,7 +65,8 @@
           -6
         ]
       }
-    ]
+    ],
+    "furniture": []
   },
   "loc_tavern": {
     "prefab_id": "scene_tavern",
@@ -100,6 +101,44 @@
           1
         ],
         "door_id": null
+      }
+    ],
+    "furniture": [
+      {
+        "kind": "tavern_table",
+        "position": [
+          -6,
+          0,
+          6
+        ],
+        "radius": 1.35
+      },
+      {
+        "kind": "tavern_table",
+        "position": [
+          6,
+          0,
+          6
+        ],
+        "radius": 1.35
+      },
+      {
+        "kind": "tavern_table",
+        "position": [
+          -6,
+          0,
+          -6
+        ],
+        "radius": 1.35
+      },
+      {
+        "kind": "tavern_table",
+        "position": [
+          6,
+          0,
+          -6
+        ],
+        "radius": 1.35
       }
     ]
   },
@@ -148,7 +187,8 @@
           -5
         ]
       }
-    ]
+    ],
+    "furniture": []
   },
   "loc_lighthouse_int": {
     "prefab_id": "scene_lighthouse_int",
@@ -173,6 +213,26 @@
           1
         ],
         "door_id": "door_lighthouse"
+      }
+    ],
+    "furniture": [
+      {
+        "kind": "cargo",
+        "position": [
+          -6,
+          0,
+          6
+        ],
+        "radius": 1.0
+      },
+      {
+        "kind": "cargo",
+        "position": [
+          6,
+          0,
+          -6
+        ],
+        "radius": 1.0
       }
     ]
   },
@@ -209,6 +269,44 @@
           1
         ],
         "door_id": null
+      }
+    ],
+    "furniture": [
+      {
+        "kind": "reading_table",
+        "position": [
+          -6,
+          0,
+          6
+        ],
+        "radius": 1.35
+      },
+      {
+        "kind": "reading_table",
+        "position": [
+          6,
+          0,
+          6
+        ],
+        "radius": 1.35
+      },
+      {
+        "kind": "reading_table",
+        "position": [
+          -6,
+          0,
+          -6
+        ],
+        "radius": 1.35
+      },
+      {
+        "kind": "reading_table",
+        "position": [
+          6,
+          0,
+          -6
+        ],
+        "radius": 1.35
       }
     ]
   }

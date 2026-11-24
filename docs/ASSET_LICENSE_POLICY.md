@@ -14,3 +14,12 @@ notices when distributing the engine. Python packages retain their own licenses;
 requirements.lock is a version inventory, not a licensing clearance. Review and
 bundle required notices before any packaged game release. Project source licensing
 has not been selected by the owner; no blanket license is assumed for supplied docs.
+
+## Cinematic presentation pass (0.4.0)
+
+All new geometry, procedural surface/water shaders, and character shapes are original
+project-authored code. The three mono WAV assets are synthesized from seeded noise and
+oscillators by tools/generate_audio.py; no recordings or third-party sound packs are used.
+They are committed with their Godot import settings. Character art remains procedural,
+without external models, rigs, motion capture or portrait textures. The approved registry
+still resolves the same fixture IDs. No asset licensing rights are inferred from the web.

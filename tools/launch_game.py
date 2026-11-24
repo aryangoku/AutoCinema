@@ -66,11 +66,26 @@ def main() -> int:
         user_data.mkdir(exist_ok=True)
         if os.name == "nt":
             env["APPDATA"] = str(user_data)
+        # Import source assets for fresh clones before starting the runtime scene.
+        subprocess.run(
+            [
+                executable,
+                "--headless",
+                "--path",
+                str(ROOT / "game"),
+                "--editor",
+                "--import",
+                "--quit",
+            ],
+            env=env,
+            check=True,
+            timeout=60,
+        )
         command = [executable, "--path", str(ROOT / "game")]
         if args.smoke:
             command += ["--headless", "--script", "res://tests/runtime_smoke.gd"]
         if args.capture:
-            command += ["--script", "res://tests/capture_world.gd"]
+            command += ["--script", "res://tests/runtime_smoke.gd"]
         process = subprocess.Popen(command, env=env)
         try:
             return process.wait(timeout=180 if args.smoke or args.capture else None)

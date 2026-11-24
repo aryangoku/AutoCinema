@@ -166,3 +166,15 @@ def test_all_fixture_objects_have_registry_mappings(runtime):
         for obj in layout["objects"]:
             assert obj["prefab_id"] in runtime.registry or obj["prefab_id"] in ("portal", "door")
     assert (ROOT / "game/scenes/app/Game.tscn").is_file()
+
+
+def test_authored_furniture_blocks_traversal_and_sight(runtime):
+    runtime.start(False)
+    from backend.engine.demo import issue
+
+    assert issue(runtime.active(), "travel:loc_tavern", "loc_tavern").accepted
+    assert runtime.blocked((-6, 3), (-6, 7))
+    assert not runtime.blocked((0, 6), (0, 3))
+    runtime.position = (-6, 4.1)
+    runtime.last_move -= 1
+    assert not runtime.move(Move(x=-6, z=5, location_id="loc_tavern"))

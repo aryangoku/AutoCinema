@@ -143,6 +143,16 @@ class Runtime:
             )
             if math.hypot(start[0] + t * dx - x, start[1] + t * dz - z) < 0.85:
                 return True
+        location = self.active().state.current_location
+        for furniture in self.layout[location].get("furniture", []):
+            x, _, z = furniture["position"]
+            t = (
+                max(0.0, min(1.0, ((x - start[0]) * dx + (z - start[1]) * dz) / length))
+                if length
+                else 0.0
+            )
+            if math.hypot(start[0] + t * dx - x, start[1] + t * dz - z) < furniture["radius"] + 0.3:
+                return True
         return False
 
     def dispatch(self, command: Command) -> dict[str, Any]:

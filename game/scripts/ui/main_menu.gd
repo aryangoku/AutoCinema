@@ -19,7 +19,7 @@ func _ready() -> void:
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(spacer)
 	add_label(column, "Every story leaves a trace.", 42, Color("e7e5dd"))
-	add_label(column, "Turn an original premise into a cinematic mystery.", 20, Color("a6b5bd"))
+	add_label(column, "A coastal town. A missing keeper. A light that should not be burning.", 20, Color("a6b5bd"))
 	add_label(column, "BLACKWATER HARBOR  /  THE KEEPER'S LIGHT", 18, Color("d1b681"))
 	add_label(column, "A lighthouse glows twenty years after its keeper vanished.", 18, Color("a6b5bd"))
 	var buttons := HBoxContainer.new()
@@ -48,7 +48,7 @@ func _ready() -> void:
 	status_label = add_label(column, "Explore Blackwater Harbor. Gather evidence. Decide how the story ends.", 16, Color("a6b5bd"))
 	details = AcceptDialog.new()
 	details.title = "Blackwater Harbor - reference world"
-	details.dialog_text = "Five locations. Three characters. A mystery built around evidence.\n\nWASD to move, mouse to look, E to interact.\nJ opens the journal, I opens inventory, F5 saves, Esc pauses."
+	details.dialog_text = "Five locations. Three characters. A mystery built around evidence.\n\nWASD to move, mouse to look, E to interact.\nJ opens the journal, I opens inventory, F toggles the torch.\nShift walks faster. Esc opens pause and comfort settings."
 	add_child(details)
 	example_button.grab_focus()
 
