@@ -1,15 +1,15 @@
 # AutoCinema
 
-An original story-to-playable 3D mystery project. **Milestone 3 is implemented:**
-five deterministic coastal mystery templates, seeded clue/NPC placement, exhaustive
-logical solvability checks, and immutable playable world packages. The original
-Blackwater Harbor reference mystery remains available.
+An original story-to-playable 3D mystery project. **Milestone 4 adds Story Studio:**
+write a premise, review an AI-generated outline, build a verified mystery and play it.
+Generation uses a local Ollama model. The five deterministic templates and original
+Blackwater Harbor reference mystery still work without a model.
 
-Version 0.5.0 keeps the grounded cinematic style: fog, water, warm furnished interiors,
+Version 0.6.0 keeps the grounded cinematic style: fog, water, warm furnished interiors,
 weathered procedural materials, recognizable props and synthesized ambience. Each
-mystery has five locations, three NPCs, evidence, two endings and save/resume.
-Characters and environments use original procedural art. AI generation from arbitrary
-story prompts is Milestone 4; this build uses authored templates and needs no model account.
+mystery uses five coastal locations, three NPCs, four clues, two endings and save/resume.
+Characters and environments use original procedural art. Generated prose can still
+contain inconsistencies; logical verification proves game routes, not literary quality.
 
 ## Play in 3D (Windows)
 
@@ -42,6 +42,62 @@ recognizes its existing portable engine under `../../work/godot/`.
 
 No internet or model account is needed to play. The local socket connection is required;
 restricted runners must allow loopback sockets.
+
+## Create an AI mystery
+
+Install [Ollama](https://ollama.com/) and a local model. The default is `mistral:latest`.
+From a terminal, install it once with `ollama pull mistral:latest`, then keep Ollama
+running (`ollama serve` if its desktop service is not running). Model downloads require
+internet access; subsequent generation stays on loopback. No API key is required.
+
+Launch the game, choose **Create a story**, enter a premise, then **Draft an outline**.
+Review the title, logline and witnesses. **Build this mystery** generates evidence,
+checks every ending and publishes the package only if the gates pass. **Play mystery**
+opens it in the existing 3D game. Cancel, retry and return-to-menu controls are available.
+Reopening Story Studio restores the latest job. Closing the application interrupts an
+active build; the next launch reports it as interrupted and offers an explicit retry.
+
+For example: "The repair invoice for a dead lighthouse is signed by someone who denied
+visiting it." The supported kit has a harbor, tavern, archive and lighthouse. It does
+not generate additional geometry, vehicles, combat or arbitrary game mechanics.
+
+Set process environment variables to change the provider configuration:
+
+```powershell
+$env:AUTOCINEMA_PROVIDER = "ollama"
+$env:AUTOCINEMA_MODEL = "mistral:latest"
+$env:AUTOCINEMA_OLLAMA_URL = "http://127.0.0.1:11434"
+.venv/Scripts/python.exe tools/launch_game.py
+```
+
+`.env.example` is documentation; the launcher reads process environment variables,
+not a `.env` file. Ollama is the implemented adapter; the provider protocol is replaceable.
+Each attempt allows at most six calls, 32,000 reserved/reported tokens, 1,800 output
+tokens per call, 120 seconds per request and 360 active seconds across outline/build.
+Local model API cost is zero; hardware time and electricity are not measured. A lost
+response retains its conservative usage reservation. Outline review time is excluded.
+
+Validated outputs are cached by model digest, schema, prompt and seed. A retry starts
+a new bounded attempt and may reuse validated stages. Cancellation is checked between
+streamed chunks and stages; a stalled request waits for its configured timeout.
+Private story bibles and usage reports stay in `generated/desktop/creator/`. The creator
+API exposes a public outline and progress, not the raw bible or evidence plan. These
+are local development files, not encrypted secret storage.
+
+The same compiler is available from the command line:
+
+```powershell
+.venv/Scripts/python.exe tools/create_story.py --premise "The repair invoice for a dead lighthouse is signed by someone who denied visiting it."
+.venv/Scripts/python.exe tools/evaluate_authoring.py
+.venv/Scripts/python.exe tools/launch_game.py --creator-smoke
+```
+
+The CLI builds immediately; use `--outline-only` to stop after the preview. Evaluation
+uses 20 original premises with a live provider and records failures, repairs, usage and
+cache hits in `generated/authoring-evaluation/`. `--creator-smoke` uses an explicitly
+labeled authored fixture so CI needs no model or credentials. See
+[implementation status](docs/IMPLEMENTATION_STATUS.md) and
+[the authoring design](docs/ADR_003_AI_AUTHORING.md) for measured results and limits.
 
 ## Generate and verify mysteries
 

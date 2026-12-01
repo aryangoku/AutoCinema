@@ -1,0 +1,102 @@
+[
+  {
+    "id": "coast-01",
+    "premise": "A ferry arrives with an empty wheelhouse and a freshly signed logbook.",
+    "seed": 1042
+  },
+  {
+    "id": "coast-02",
+    "premise": "The town archive records a shipwreck that no fisherman remembers.",
+    "seed": 1043
+  },
+  {
+    "id": "coast-03",
+    "premise": "A retired lighthouse keeper receives wages for a month after her recorded departure.",
+    "seed": 1044
+  },
+  {
+    "id": "coast-04",
+    "premise": "A shipment of donated blankets weighs twice as much when it leaves the harbor.",
+    "seed": 1045
+  },
+  {
+    "id": "coast-05",
+    "premise": "Every copy of a harbor photograph is missing the same person, except one in the tavern.",
+    "seed": 1046
+  },
+  {
+    "id": "coast-06",
+    "premise": "A storm warning was posted a full day before the instruments detected bad weather.",
+    "seed": 1047
+  },
+  {
+    "id": "coast-07",
+    "premise": "A sealed letter turns up in a lighthouse journal dated before its author arrived in town.",
+    "seed": 1048
+  },
+  {
+    "id": "coast-08",
+    "premise": "The repair invoice for a dead lighthouse is signed by someone who denied visiting it.",
+    "seed": 1049
+  },
+  {
+    "id": "coast-09",
+    "premise": "An archive clerk finds that the original pier deeds and the public copy name different owners.",
+    "seed": 1050
+  },
+  {
+    "id": "coast-10",
+    "premise": "A fisherman pays a debt with coins recorded as lost in a coastal salvage operation.",
+    "seed": 1051
+  },
+  {
+    "id": "coast-11",
+    "premise": "An overnight power failure erased the harbor clock but left a second clock running in the tower.",
+    "seed": 1052
+  },
+  {
+    "id": "coast-12",
+    "premise": "A tavern guest vanishes after asking why two vessels share one registry number.",
+    "seed": 1053
+  },
+  {
+    "id": "coast-13",
+    "premise": "A rescue medal appears for sale days before its owner is due to receive it.",
+    "seed": 1054
+  },
+  {
+    "id": "coast-14",
+    "premise": "A relief fund has paid for three lighthouse repairs that nobody remembers carrying out.",
+    "seed": 1055
+  },
+  {
+    "id": "coast-15",
+    "premise": "A cargo manifest describes a sculpture that was never loaded onto the ship.",
+    "seed": 1056
+  },
+  {
+    "id": "coast-16",
+    "premise": "An unsigned apology is pinned to the lighthouse door every year on the same date.",
+    "seed": 1057
+  },
+  {
+    "id": "coast-17",
+    "premise": "A salvaged journal contains the exact words of a speech that has not yet been delivered.",
+    "seed": 1058
+  },
+  {
+    "id": "coast-18",
+    "premise": "The harbor bell rings at the wrong hour and a visiting surveyor loses a crucial document.",
+    "seed": 1059
+  },
+  {
+    "id": "coast-19",
+    "premise": "A crate of scientific instruments is replaced with stones before a coastal inspection.",
+    "seed": 1060
+  },
+  {
+    "id": "coast-20",
+    "premise": "A public archive exhibit celebrates a heroic rescue, but its dates contradict the tide log.",
+    "seed": 1061
+  }
+]

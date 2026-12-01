@@ -3,6 +3,7 @@ extends Control
 
 var status_label: Label
 var example_button: Button
+var creator_button: Button
 var details: AcceptDialog
 var mystery_picker: OptionButton
 var seed_input: SpinBox
@@ -69,6 +70,11 @@ func _ready() -> void:
 	resume_button.custom_minimum_size = Vector2(140, 52)
 	resume_button.pressed.connect(_start.bind(true))
 	buttons.add_child(resume_button)
+	creator_button = Button.new()
+	creator_button.text = "Create a story"
+	creator_button.custom_minimum_size = Vector2(170, 52)
+	creator_button.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://scenes/app/Creator.tscn"))
+	buttons.add_child(creator_button)
 	var quit_button := Button.new()
 	quit_button.text = "Quit"
 	quit_button.custom_minimum_size = Vector2(100, 52)

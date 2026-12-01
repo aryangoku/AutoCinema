@@ -12,6 +12,9 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
+from backend.authoring.jobs import JobManager, ProviderFactory
+from backend.authoring.models import DraftRequest
+from backend.authoring.provider import AuthoringError, provider_from_environment
 from backend.compiler.generator import PROFILES
 from backend.compiler.package import build, compile_world, load_package
 from backend.engine import Command, GameEngine
@@ -27,6 +30,7 @@ class Start(BaseModel):
     model_config = ConfigDict(extra="forbid")
     resume: bool = False
     template: str | None = None
+    build_id: str | None = Field(default=None, pattern="^[a-f0-9]{64}$")
     seed: int = Field(default=1042, ge=0, le=2147483647, strict=True)
 
 
@@ -38,7 +42,12 @@ class Move(BaseModel):
 
 
 class Runtime:
-    def __init__(self, directory: Path, package: Path | None = None) -> None:
+    def __init__(
+        self,
+        directory: Path,
+        package: Path | None = None,
+        authoring_factory: ProviderFactory = provider_from_environment,
+    ) -> None:
         self.directory = directory
         directory.mkdir(parents=True, exist_ok=True)
         self.selection = directory / "selected-world.txt"
@@ -60,6 +69,7 @@ class Runtime:
         self.engine: GameEngine | None = None
         self.position = (0.0, 6.0)
         self.last_move = time.monotonic()
+        self.creator = JobManager(directory / "creator", directory / "worlds", authoring_factory)
 
     def source(self, package: Path | None) -> tuple[dict[str, Any], dict[str, Any]]:
         if package is not None:
@@ -91,10 +101,23 @@ class Runtime:
             raise HTTPException(409, "Start or continue a mystery first")
         return self.engine
 
-    def start(self, resume: bool, template: str | None = None, seed: int = 1042) -> dict[str, Any]:
-        if resume and template is not None:
+    def start(
+        self,
+        resume: bool,
+        template: str | None = None,
+        seed: int = 1042,
+        build_id: str | None = None,
+    ) -> dict[str, Any]:
+        if (resume and (template is not None or build_id is not None)) or (
+            template is not None and build_id is not None
+        ):
             raise HTTPException(422, "Continue uses the last selected world")
         world, layout, package_id = self.world, self.layout, self.package_id
+        if build_id is not None:
+            if len(build_id) != 64 or any(c not in "0123456789abcdef" for c in build_id):
+                raise HTTPException(422, "Invalid world build ID")
+            world, layout = self.source(self.directory / "worlds" / build_id)
+            package_id = build_id
         if template is not None:
             if template != "reference" and template not in PROFILES:
                 raise HTTPException(422, "Unknown mystery template")
@@ -248,6 +271,7 @@ class Runtime:
         }
 
     def close(self) -> None:
+        self.creator.close()
         if self.engine:
             self.engine.close()
             self.engine = None
@@ -271,6 +295,48 @@ def create_app(runtime: Runtime, token: str) -> FastAPI:
         except (SaveError, sqlite3.Error, OSError):
             return JSONResponse({"detail": "Could not read or update this save"}, status_code=503)
 
+    @app.exception_handler(AuthoringError)
+    async def authoring_error(request: Request, exc: AuthoringError) -> JSONResponse:
+        status = 409 if exc.code in {"BUSY", "REQUEST_CONFLICT", "INVALID_STAGE"} else 422
+        return JSONResponse({"detail": exc.message, "code": exc.code}, status_code=status)
+
+    def creator_job(job_id: str) -> dict[str, Any]:
+        try:
+            return runtime.creator.get(job_id)
+        except KeyError as exc:
+            raise HTTPException(404, "Creator job not found") from exc
+
+    @app.get("/creator/jobs")
+    async def creator_jobs() -> dict[str, Any]:
+        return {"jobs": runtime.creator.latest()}
+
+    @app.post("/creator/jobs", status_code=202)
+    async def creator_draft(body: DraftRequest) -> dict[str, Any]:
+        return runtime.creator.create(body)
+
+    @app.get("/creator/jobs/{job_id}")
+    async def creator_status(job_id: str) -> dict[str, Any]:
+        return creator_job(job_id)
+
+    @app.post("/creator/jobs/{job_id}/compile", status_code=202)
+    async def creator_compile(job_id: str) -> dict[str, Any]:
+        creator_job(job_id)
+        return runtime.creator.compile(job_id)
+
+    @app.post("/creator/jobs/{job_id}/cancel")
+    async def creator_cancel(job_id: str) -> dict[str, Any]:
+        creator_job(job_id)
+        return runtime.creator.cancel(job_id)
+
+    class Retry(BaseModel):
+        model_config = ConfigDict(extra="forbid")
+        request_id: str = Field(pattern="^[a-f0-9]{32}$")
+
+    @app.post("/creator/jobs/{job_id}/retry", status_code=202)
+    async def creator_retry(job_id: str, body: Retry) -> dict[str, Any]:
+        creator_job(job_id)
+        return runtime.creator.retry(job_id, body.request_id)
+
     @app.get("/status")
     async def status() -> dict[str, bool]:
         return {"ready": True, "can_resume": runtime.last_session.is_file()}
@@ -278,7 +344,7 @@ def create_app(runtime: Runtime, token: str) -> FastAPI:
     @app.post("/start")
     async def start(body: Start) -> dict[str, Any]:
         try:
-            return runtime.start(body.resume, body.template, body.seed)
+            return runtime.start(body.resume, body.template, body.seed, body.build_id)
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from exc
 

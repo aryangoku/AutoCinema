@@ -10,6 +10,7 @@ import subprocess
 import sys
 import threading
 import time
+import uuid
 from pathlib import Path
 
 import uvicorn
@@ -38,6 +39,11 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--smoke", action="store_true")
     parser.add_argument("--capture", action="store_true")
+    parser.add_argument(
+        "--creator-smoke",
+        action="store_true",
+        help="Test the creator UI with an explicit offline fixture",
+    )
     source = parser.add_mutually_exclusive_group()
     source.add_argument("--template", choices=sorted(PROFILES))
     source.add_argument("--package", type=Path)
@@ -50,7 +56,13 @@ def main() -> int:
         if args.template
         else args.package
     )
-    runtime = Runtime(directory, package)
+    if args.creator_smoke:
+        from tools.authoring_fixture import FixtureProvider
+
+        directory = ROOT / "generated/creator-smoke" / uuid.uuid4().hex
+        runtime = Runtime(directory, authoring_factory=FixtureProvider)
+    else:
+        runtime = Runtime(directory, package)
     # The reference smoke remains reproducible after playing generated worlds.
     if (args.smoke or args.capture) and package is None:
         runtime.start(False, "reference")
@@ -108,13 +120,19 @@ def main() -> int:
             timeout=60,
         )
         command = [executable, "--path", str(ROOT / "game")]
-        if args.smoke:
+        if args.creator_smoke:
+            if not args.capture:
+                command += ["--headless"]
+            command += ["--script", "res://tests/creator_smoke.gd"]
+        elif args.smoke:
             command += ["--headless", "--script", "res://tests/runtime_smoke.gd"]
-        if args.capture:
+        elif args.capture:
             command += ["--script", "res://tests/runtime_smoke.gd"]
         process = subprocess.Popen(command, env=env)
         try:
-            return process.wait(timeout=180 if args.smoke or args.capture else None)
+            return process.wait(
+                timeout=180 if args.smoke or args.capture or args.creator_smoke else None
+            )
         finally:
             if process.poll() is None:
                 process.terminate()

@@ -41,3 +41,4 @@ jobs:
       - run: python tools/dev.py godot-test
       - run: python tools/launch_game.py --smoke
       - run: python tools/verify_generated.py
+      - run: python tools/launch_game.py --creator-smoke

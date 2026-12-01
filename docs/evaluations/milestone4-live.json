@@ -1,0 +1,569 @@
+{
+  "attempted": 20,
+  "identity": "http://127.0.0.1:11434:mistral:latest:6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "live": true,
+  "model": "mistral:latest",
+  "passed": 19,
+  "planned": 20,
+  "provider": "ollama",
+  "results": [
+    {
+      "error": {
+        "code": "REPAIR_LIMIT",
+        "message": "The outline did not pass validation after two repairs."
+      },
+      "id": "coast-01",
+      "identity": "http://127.0.0.1:11434:mistral:latest:6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+      "live": true,
+      "model": "mistral:latest",
+      "premise": "A ferry arrives with an empty wheelhouse and a freshly signed logbook.",
+      "provider": "ollama",
+      "seed": 1042,
+      "status": "FAILED",
+      "usage": {
+        "cache_hits": 0,
+        "calls": 3,
+        "cost_usd": 0.0,
+        "elapsed_seconds": 31.387216799892485,
+        "input_tokens": 4169,
+        "output_tokens": 1296,
+        "uncertain_calls": 0
+      }
+    },
+    {
+      "build_id": "4bea652ec44eb24f26c1073aa05245b3bff21d6759952eb71555b11a2c55c81f",
+      "endings": [
+        "ending_truth",
+        "ending_unresolved"
+      ],
+      "id": "coast-02",
+      "identity": "http://127.0.0.1:11434:mistral:latest:6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+      "live": true,
+      "model": "mistral:latest",
+      "premise": "The town archive records a shipwreck that no fisherman remembers.",
+      "proof_status": "PASS",
+      "provider": "ollama",
+      "seed": 1043,
+      "softlocks": 0,
+      "states": 74,
+      "status": "READY",
+      "usage": {
+        "cache_hits": 0,
+        "calls": 3,
+        "cost_usd": 0.0,
+        "elapsed_seconds": 28.7206481997855,
+        "input_tokens": 3466,
+        "output_tokens": 1084,
+        "uncertain_calls": 0
+      }
+    },
+    {
+      "build_id": "74366e776ec4872a634c8dfd77460aa3edca4b9a5c2aa8649e8e0a641b5aecb2",
+      "endings": [
+        "ending_truth",
+        "ending_unresolved"
+      ],
+      "id": "coast-03",
+      "identity": "http://127.0.0.1:11434:mistral:latest:6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+      "live": true,
+      "model": "mistral:latest",
+      "premise": "A retired lighthouse keeper receives wages for a month after her recorded departure.",
+      "proof_status": "PASS",
+      "provider": "ollama",
+      "seed": 1044,
+      "softlocks": 0,
+      "states": 74,
+      "status": "READY",
+      "usage": {
+        "cache_hits": 0,
+        "calls": 2,
+        "cost_usd": 0.0,
+        "elapsed_seconds": 17.71419299999252,
+        "input_tokens": 1955,
+        "output_tokens": 645,
+        "uncertain_calls": 0
+      }
+    },
+    {
+      "build_id": "3d205f526c68e6be89b17afcf6bfbf858e435f75507cf800b354c2a8fdf56e22",
+      "endings": [
+        "ending_truth",
+        "ending_unresolved"
+      ],
+      "id": "coast-04",
+      "identity": "http://127.0.0.1:11434:mistral:latest:6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+      "live": true,
+      "model": "mistral:latest",
+      "premise": "A shipment of donated blankets weighs twice as much when it leaves the harbor.",
+      "proof_status": "PASS",
+      "provider": "ollama",
+      "seed": 1045,
+      "softlocks": 0,
+      "states": 80,
+      "status": "READY",
+      "usage": {
+        "cache_hits": 0,
+        "calls": 3,
+        "cost_usd": 0.0,
+        "elapsed_seconds": 28.13155180006288,
+        "input_tokens": 3474,
+        "output_tokens": 1022,
+        "uncertain_calls": 0
+      }
+    },
+    {
+      "build_id": "3c012d24fb2a3ea03b1b9197aec2620c94a35a2bede5fe084fb124b5343ac5c5",
+      "endings": [
+        "ending_truth",
+        "ending_unresolved"
+      ],
+      "id": "coast-05",
+      "identity": "http://127.0.0.1:11434:mistral:latest:6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+      "live": true,
+      "model": "mistral:latest",
+      "premise": "Every copy of a harbor photograph is missing the same person, except one in the tavern.",
+      "proof_status": "PASS",
+      "provider": "ollama",
+      "seed": 1046,
+      "softlocks": 0,
+      "states": 190,
+      "status": "READY",
+      "usage": {
+        "cache_hits": 0,
+        "calls": 2,
+        "cost_usd": 0.0,
+        "elapsed_seconds": 21.573919899994507,
+        "input_tokens": 1989,
+        "output_tokens": 750,
+        "uncertain_calls": 0
+      }
+    },
+    {
+      "build_id": "1916c6d508f1b8a7fc251fad1e9f6d31168ad770242708f65fa482cef2910b89",
+      "endings": [
+        "ending_truth",
+        "ending_unresolved"
+      ],
+      "id": "coast-06",
+      "identity": "http://127.0.0.1:11434:mistral:latest:6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+      "live": true,
+      "model": "mistral:latest",
+      "premise": "A storm warning was posted a full day before the instruments detected bad weather.",
+      "proof_status": "PASS",
+      "provider": "ollama",
+      "seed": 1047,
+      "softlocks": 0,
+      "states": 74,
+      "status": "READY",
+      "usage": {
+        "cache_hits": 0,
+        "calls": 3,
+        "cost_usd": 0.0,
+        "elapsed_seconds": 39.4324441999197,
+        "input_tokens": 3447,
+        "output_tokens": 977,
+        "uncertain_calls": 0
+      }
+    },
+    {
+      "build_id": "c349dc1022cfe2156bef455df5b5dd98bc6becaf44a8b27a7ad73ab1523249fc",
+      "endings": [
+        "ending_truth",
+        "ending_unresolved"
+      ],
+      "id": "coast-07",
+      "identity": "http://127.0.0.1:11434:mistral:latest:6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+      "live": true,
+      "model": "mistral:latest",
+      "premise": "A sealed letter turns up in a lighthouse journal dated before its author arrived in town.",
+      "proof_status": "PASS",
+      "provider": "ollama",
+      "seed": 1048,
+      "softlocks": 0,
+      "states": 90,
+      "status": "READY",
+      "usage": {
+        "cache_hits": 0,
+        "calls": 3,
+        "cost_usd": 0.0,
+        "elapsed_seconds": 92.16681380011141,
+        "input_tokens": 3518,
+        "output_tokens": 1142,
+        "uncertain_calls": 0
+      }
+    },
+    {
+      "build_id": "8fa12c0d8693189a0daec5aaad4f70740a504013bc7d07db517c899c97dac17b",
+      "endings": [
+        "ending_truth",
+        "ending_unresolved"
+      ],
+      "id": "coast-08",
+      "identity": "http://127.0.0.1:11434:mistral:latest:6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+      "live": true,
+      "model": "mistral:latest",
+      "premise": "The repair invoice for a dead lighthouse is signed by someone who denied visiting it.",
+      "proof_status": "PASS",
+      "provider": "ollama",
+      "seed": 1049,
+      "softlocks": 0,
+      "states": 190,
+      "status": "READY",
+      "usage": {
+        "cache_hits": 0,
+        "calls": 2,
+        "cost_usd": 0.0,
+        "elapsed_seconds": 52.84781629987992,
+        "input_tokens": 1994,
+        "output_tokens": 697,
+        "uncertain_calls": 0
+      }
+    },
+    {
+      "build_id": "04bda1891f668f59b79f0c45fff465fe2c56bd9befa0ee49da19e664c4098948",
+      "endings": [
+        "ending_truth",
+        "ending_unresolved"
+      ],
+      "id": "coast-09",
+      "identity": "http://127.0.0.1:11434:mistral:latest:6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+      "live": true,
+      "model": "mistral:latest",
+      "premise": "An archive clerk finds that the original pier deeds and the public copy name different owners.",
+      "proof_status": "PASS",
+      "provider": "ollama",
+      "seed": 1050,
+      "softlocks": 0,
+      "states": 90,
+      "status": "READY",
+      "usage": {
+        "cache_hits": 0,
+        "calls": 2,
+        "cost_usd": 0.0,
+        "elapsed_seconds": 51.71342490008101,
+        "input_tokens": 1979,
+        "output_tokens": 708,
+        "uncertain_calls": 0
+      }
+    },
+    {
+      "build_id": "a3daca4c8dfb98183afc4479f90abbd95864baf8f02ae3084006765297fcde94",
+      "endings": [
+        "ending_truth",
+        "ending_unresolved"
+      ],
+      "id": "coast-10",
+      "identity": "http://127.0.0.1:11434:mistral:latest:6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+      "live": true,
+      "model": "mistral:latest",
+      "premise": "A fisherman pays a debt with coins recorded as lost in a coastal salvage operation.",
+      "proof_status": "PASS",
+      "provider": "ollama",
+      "seed": 1051,
+      "softlocks": 0,
+      "states": 74,
+      "status": "READY",
+      "usage": {
+        "cache_hits": 0,
+        "calls": 2,
+        "cost_usd": 0.0,
+        "elapsed_seconds": 42.39279199996963,
+        "input_tokens": 1923,
+        "output_tokens": 607,
+        "uncertain_calls": 0
+      }
+    },
+    {
+      "build_id": "74491cd4645c40eba4f269defbb1597921e94c562ecaec3ae867f1530539ecd5",
+      "endings": [
+        "ending_truth",
+        "ending_unresolved"
+      ],
+      "id": "coast-11",
+      "identity": "http://127.0.0.1:11434:mistral:latest:6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+      "live": true,
+      "model": "mistral:latest",
+      "premise": "An overnight power failure erased the harbor clock but left a second clock running in the tower.",
+      "proof_status": "PASS",
+      "provider": "ollama",
+      "seed": 1052,
+      "softlocks": 0,
+      "states": 190,
+      "status": "READY",
+      "usage": {
+        "cache_hits": 0,
+        "calls": 3,
+        "cost_usd": 0.0,
+        "elapsed_seconds": 81.48261330020614,
+        "input_tokens": 3572,
+        "output_tokens": 1127,
+        "uncertain_calls": 0
+      }
+    },
+    {
+      "build_id": "f08594b907fe06bbf1df4f57e6cfbf78bf50fe21b12aa1b126d8c3fe6128969b",
+      "endings": [
+        "ending_truth",
+        "ending_unresolved"
+      ],
+      "id": "coast-12",
+      "identity": "http://127.0.0.1:11434:mistral:latest:6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+      "live": true,
+      "model": "mistral:latest",
+      "premise": "A tavern guest vanishes after asking why two vessels share one registry number.",
+      "proof_status": "PASS",
+      "provider": "ollama",
+      "seed": 1053,
+      "softlocks": 0,
+      "states": 190,
+      "status": "READY",
+      "usage": {
+        "cache_hits": 0,
+        "calls": 4,
+        "cost_usd": 0.0,
+        "elapsed_seconds": 116.39131350000389,
+        "input_tokens": 5175,
+        "output_tokens": 1615,
+        "uncertain_calls": 0
+      }
+    },
+    {
+      "build_id": "41b1159156ce55ef2ffbd55372aaef087419a71a11a705b3dc8afabfb36dc718",
+      "endings": [
+        "ending_truth",
+        "ending_unresolved"
+      ],
+      "id": "coast-13",
+      "identity": "http://127.0.0.1:11434:mistral:latest:6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+      "live": true,
+      "model": "mistral:latest",
+      "premise": "A rescue medal appears for sale days before its owner is due to receive it.",
+      "proof_status": "PASS",
+      "provider": "ollama",
+      "seed": 1054,
+      "softlocks": 0,
+      "states": 90,
+      "status": "READY",
+      "usage": {
+        "cache_hits": 0,
+        "calls": 2,
+        "cost_usd": 0.0,
+        "elapsed_seconds": 47.27430859999731,
+        "input_tokens": 1943,
+        "output_tokens": 649,
+        "uncertain_calls": 0
+      }
+    },
+    {
+      "build_id": "60a2351393575309bf96a2991bc889e4faa15323919cf81f7da06061d8ed6cf5",
+      "endings": [
+        "ending_truth",
+        "ending_unresolved"
+      ],
+      "id": "coast-14",
+      "identity": "http://127.0.0.1:11434:mistral:latest:6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+      "live": true,
+      "model": "mistral:latest",
+      "premise": "A relief fund has paid for three lighthouse repairs that nobody remembers carrying out.",
+      "proof_status": "PASS",
+      "provider": "ollama",
+      "seed": 1055,
+      "softlocks": 0,
+      "states": 74,
+      "status": "READY",
+      "usage": {
+        "cache_hits": 0,
+        "calls": 3,
+        "cost_usd": 0.0,
+        "elapsed_seconds": 91.30542399990372,
+        "input_tokens": 3470,
+        "output_tokens": 1092,
+        "uncertain_calls": 0
+      }
+    },
+    {
+      "build_id": "abda6fb09ac69a7bca363cae0785e81f33209ead1562b76b5a76de2585acb6f7",
+      "endings": [
+        "ending_truth",
+        "ending_unresolved"
+      ],
+      "id": "coast-15",
+      "identity": "http://127.0.0.1:11434:mistral:latest:6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+      "live": true,
+      "model": "mistral:latest",
+      "premise": "A cargo manifest describes a sculpture that was never loaded onto the ship.",
+      "proof_status": "PASS",
+      "provider": "ollama",
+      "seed": 1056,
+      "softlocks": 0,
+      "states": 190,
+      "status": "READY",
+      "usage": {
+        "cache_hits": 0,
+        "calls": 2,
+        "cost_usd": 0.0,
+        "elapsed_seconds": 50.22783780004829,
+        "input_tokens": 1952,
+        "output_tokens": 689,
+        "uncertain_calls": 0
+      }
+    },
+    {
+      "build_id": "7ee26c0c1f79206517d99d1cc37bf0b2b80f3c9a9185047fb184616df74eea84",
+      "endings": [
+        "ending_truth",
+        "ending_unresolved"
+      ],
+      "id": "coast-16",
+      "identity": "http://127.0.0.1:11434:mistral:latest:6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+      "live": true,
+      "model": "mistral:latest",
+      "premise": "An unsigned apology is pinned to the lighthouse door every year on the same date.",
+      "proof_status": "PASS",
+      "provider": "ollama",
+      "seed": 1057,
+      "softlocks": 0,
+      "states": 90,
+      "status": "READY",
+      "usage": {
+        "cache_hits": 0,
+        "calls": 2,
+        "cost_usd": 0.0,
+        "elapsed_seconds": 58.66601160005666,
+        "input_tokens": 2048,
+        "output_tokens": 816,
+        "uncertain_calls": 0
+      }
+    },
+    {
+      "build_id": "998ae12104cec1f609d2fca10f46926d95ce6cfaa97c80015d82f0431652b43f",
+      "endings": [
+        "ending_truth",
+        "ending_unresolved"
+      ],
+      "id": "coast-17",
+      "identity": "http://127.0.0.1:11434:mistral:latest:6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+      "live": true,
+      "model": "mistral:latest",
+      "premise": "A salvaged journal contains the exact words of a speech that has not yet been delivered.",
+      "proof_status": "PASS",
+      "provider": "ollama",
+      "seed": 1058,
+      "softlocks": 0,
+      "states": 122,
+      "status": "READY",
+      "usage": {
+        "cache_hits": 0,
+        "calls": 2,
+        "cost_usd": 0.0,
+        "elapsed_seconds": 57.9059812000487,
+        "input_tokens": 1956,
+        "output_tokens": 712,
+        "uncertain_calls": 0
+      }
+    },
+    {
+      "build_id": "ff6fb1ae7645428d9f0efa81e90026d36381be79a98ae9e5270590ef7ebbd8e7",
+      "endings": [
+        "ending_truth",
+        "ending_unresolved"
+      ],
+      "id": "coast-18",
+      "identity": "http://127.0.0.1:11434:mistral:latest:6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+      "live": true,
+      "model": "mistral:latest",
+      "premise": "The harbor bell rings at the wrong hour and a visiting surveyor loses a crucial document.",
+      "proof_status": "PASS",
+      "provider": "ollama",
+      "seed": 1059,
+      "softlocks": 0,
+      "states": 190,
+      "status": "READY",
+      "usage": {
+        "cache_hits": 0,
+        "calls": 2,
+        "cost_usd": 0.0,
+        "elapsed_seconds": 61.18509000004269,
+        "input_tokens": 2029,
+        "output_tokens": 758,
+        "uncertain_calls": 0
+      }
+    },
+    {
+      "build_id": "88f83069cb41bac9874e7f665e17af7c500465139244c69d6bed29a8d7a0b8ec",
+      "endings": [
+        "ending_truth",
+        "ending_unresolved"
+      ],
+      "id": "coast-19",
+      "identity": "http://127.0.0.1:11434:mistral:latest:6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+      "live": true,
+      "model": "mistral:latest",
+      "premise": "A crate of scientific instruments is replaced with stones before a coastal inspection.",
+      "proof_status": "PASS",
+      "provider": "ollama",
+      "seed": 1060,
+      "softlocks": 0,
+      "states": 190,
+      "status": "READY",
+      "usage": {
+        "cache_hits": 0,
+        "calls": 3,
+        "cost_usd": 0.0,
+        "elapsed_seconds": 84.85763540002517,
+        "input_tokens": 3477,
+        "output_tokens": 1065,
+        "uncertain_calls": 0
+      }
+    },
+    {
+      "build_id": "ef02149d1d0bd6b2ddad0e1d12f6760f21ef92a00eb63a92d8fb9b16d01b560d",
+      "endings": [
+        "ending_truth",
+        "ending_unresolved"
+      ],
+      "id": "coast-20",
+      "identity": "http://127.0.0.1:11434:mistral:latest:6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+      "live": true,
+      "model": "mistral:latest",
+      "premise": "A public archive exhibit celebrates a heroic rescue, but its dates contradict the tide log.",
+      "proof_status": "PASS",
+      "provider": "ollama",
+      "seed": 1061,
+      "softlocks": 0,
+      "states": 190,
+      "status": "READY",
+      "usage": {
+        "cache_hits": 0,
+        "calls": 2,
+        "cost_usd": 0.0,
+        "elapsed_seconds": 59.39952249987982,
+        "input_tokens": 2019,
+        "output_tokens": 762,
+        "uncertain_calls": 0
+      }
+    }
+  ],
+  "scope": "Schema, logical reachability and package gates; not narrative quality or physical play.",
+  "recorded_date": "2026-11-25",
+  "aggregate": {
+    "calls": 50,
+    "input_tokens": 55555,
+    "output_tokens": 18213,
+    "cache_hits": 0,
+    "median_seconds": 52.28,
+    "total_seconds": 1114.78,
+    "validation_diagnostics": {
+      "DUPLICATE_NAMES": 3,
+      "UNNAMED_CONFIDANT": 9
+    },
+    "cases_with_repair": 9
+  },
+  "physical_acceptance": {
+    "case_id": "coast-08",
+    "build_id": "8fa12c0d8693189a0daec5aaad4f70740a504013bc7d07db517c899c97dac17b",
+    "result": "PASS: 3D witness, physics paths, interaction rays, both endings, save/resume",
+    "engine": "Godot 4.7.2.stable.official.ed1daf0bf"
+  },
+  "narrative_review": "Role, timeline and clue-location inconsistencies observed in some passing outputs; no narrative quality score assigned."
+}

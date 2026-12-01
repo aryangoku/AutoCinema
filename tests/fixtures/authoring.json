@@ -1,0 +1,53 @@
+{
+  "source": "Authored offline test fixture. Not a live model result.",
+  "bible": {
+    "title": "The Silent Bell",
+    "logline": "A harbor bell falls silent the night a relief shipment disappears.",
+    "secret_truth": "Mara Vale diverted the relief shipment and cut power to the harbor signal to conceal the transfer.",
+    "timeline": [
+      "Mara Vale orders replacement signal cable on Monday.",
+      "On Tuesday evening the signal fails during a relief delivery.",
+      "On Wednesday the missing shipment is reported."
+    ],
+    "characters": {
+      "confidant": {
+        "name": "Mara Vale",
+        "motive": "Repay a private debt before the audit."
+      },
+      "dockhand": {
+        "name": "Jon Reed",
+        "motive": "Clear his crew of blame."
+      },
+      "archivist": {
+        "name": "Ada Finch",
+        "motive": "Preserve an accurate harbor record."
+      }
+    },
+    "ending_name": "A Record Restored",
+    "limitations": [
+      "No sailing; the investigation stays in town."
+    ]
+  },
+  "plan": {
+    "manifest": {
+      "name": "Relief manifest",
+      "text": "Tuesday, 21:00. Six relief crates redirected to private storage. Signed M. Vale.",
+      "requires": []
+    },
+    "cable": {
+      "name": "Cut signal cable",
+      "text": "A fresh cut divides the signal wire. A replacement reel is stamped with the Monday order number MV-61.",
+      "requires": []
+    },
+    "journal": {
+      "name": "Transfer journal",
+      "text": "Tuesday: the relief cargo covers my debt. The cut signal must look like an accident. — Mara Vale",
+      "requires": []
+    },
+    "archive": {
+      "name": "Cable order",
+      "text": "Monday: replacement cable MV-61 collected by Mara Vale for the lighthouse signal.",
+      "requires": []
+    }
+  }
+}

@@ -1,72 +1,64 @@
-# Implementation status - Milestone 3
+# Implementation status - Milestone 4
 
-Updated 2026-11-23. Source application 0.5.0. WorldIR remains 1.0.0.
-
-Milestone 3 adds an offline template compiler to the existing grounded coastal 3D game.
-The earlier presentation pass is recorded in PRESENTATION_PASS.md. Milestones 0-2 and
-their reference mystery remain available; no external AI provider is needed.
+Updated 2026-11-28. Source application 0.6.0. WorldIR remains 1.0.0.
+Milestones 0-3 remain available. Milestone 4 adds local AI authoring and Story Studio.
 
 ## Delivered
 
-- AC-030: five authored mystery profiles with deterministic seeds, varied NPC names,
-  coherent evidence/endings and safe clue/NPC placement permutations.
-- AC-031: existing schema/reference validation plus a clue dependency graph annotated
-  with action reachability. Cyclic clue requirements and inaccessible key chains fail.
-- AC-032: bounded exhaustive search through the production reducer, shortest ending
-  witnesses and reverse-reachability soft-lock classification. Budget exhaustion is
-  UNKNOWN; intentional unresolved endings count as terminal outcomes.
-- AC-033: immutable content-addressed packages with world, scene plan, report, manifest,
-  approved asset mappings and integrity checks. Publication uses a complete staging
-  directory. Loading repeats proof and layout checks; altered packages fail closed.
-- AC-034: five generated acceptance variants at seed 1042, playable through the menu.
-  Template/seed selection, dynamic objectives/furniture, world-specific save databases
-  and last-world Continue support are included.
+- AC-040: replaceable provider protocol, local Ollama structured output adapter,
+  bounded calls/tokens/time/spend, transient retries and validated stage caches.
+- AC-041: typed StoryBible and EvidencePlan, frozen truth/cast, deterministic lowering
+  into the existing WorldIR coastal kit and immutable compiler publication gates.
+- AC-042: real schema/reducer diagnostics drive at most two repairs per stage.
+  Graph repairs can modify only failing evidence dependency arrays. Optional clues
+  must also be reachable. Invalid output fails explicitly.
+- AC-043: Godot Story Studio provides premise/tone/seed, outline review, stage progress,
+  cancellation, retry, reopening jobs and launching completed mysteries. Durable local
+  job records, idempotent requests and one active worker keep generation bounded.
+- AC-044: twenty original premises evaluated with the installed local Mistral model.
+  Nineteen produced verified packages; one exhausted outline repairs due to repeated
+  duplicate character names. This is a 95% structural publication rate, not a narrative
+  quality score. No failed case was replaced by a template.
 
 ## Verification
 
-- `python tools/dev.py check`: 161 Python tests passed, Ruff lint/format passed,
-  mypy passed for 26 source files, reference validation and secrets scan passed.
-- `python tools/verify_generated.py`: all five seed-1042 variants passed actual menu
-  selection, Godot collision paths, camera interaction rays, authority movement checks,
-  both endings and mid-route checkpoint/resume. Each logical graph had 190 states,
-  two reachable endings and zero nonterminal soft locks. Final logs contain no warnings
-  or errors. Results are in `generated/milestone3-acceptance.json`.
-- `python tools/dev.py godot-test`: exact-version import and headless menu test passed.
-- `python tools/launch_game.py --capture`: the original reference route passed in the
-  rendered client, including all five rooms, both endings, settings, torch and resume.
-  Menu and tavern screenshots were visually inspected.
-- The visual check exposed a wrapped Seed label that stretched the picker row. Its
-  width/wrapping is now explicit; the final rendered menu and size regression check pass.
-- The headless runs exposed a torch check depending on mouse capture and an audio
-  playback reference held during shutdown. Torch keyboard input now respects player
-  enablement independently of capture; audio is stopped and released on scene exit.
+- `python tools/dev.py check`: 197 Python tests, Ruff lint/format, mypy (37 source files),
+  reference-world validation and the tracked-file secrets scan passed.
+- `python tools/dev.py godot-test`: menu import and controls passed.
+- `python tools/launch_game.py --creator-smoke`: outline, review, cancellation, retry,
+  return-to-menu restoration, compile and play passed using an explicitly labeled
+  offline fixture. The rendered run passed and the creator screenshot was inspected.
+- An unedited live output, coast-08 / The Lighthouse Repairer, passed actual Godot
+  collision paths, interaction rays, both endings and mid-route save/resume. Its build
+  ID is `8fa12c0d8693189a0daec5aaad4f70740a504013bc7d07db517c899c97dac17b`.
+- Live evaluation used Ollama with `mistral:latest`, model digest recorded in
+  [the evaluation report](evaluations/milestone4-live.json). All successful cases
+  passed both ending proofs with zero nonterminal logical soft locks. Cache hits,
+  usage, latency, diagnostics and failures are recorded; none were hidden.
+- CI now includes the offline creator acceptance test. Hosted CI has not been run here.
 
-Hosted CI includes the reference and generated suites; it has not been run here.
-
-Environment: Windows, Python 3.13.1, Godot 4.7.2.stable.official.ed1daf0bf.
+Environment: Windows, Python 3.13.1, Godot 4.7.2. The live run was on 2026-11-25.
+The original 161-test baseline continues to pass as part of the 197-test suite.
 
 ## Run
 
-Double-click `Play 3D.cmd`. Choose a mystery and seed, then New mystery. Current mystery
-uses the last selected world. Continue resumes that world's latest session, irrespective
-of the current picker value. Original reference mystery selects the earlier authored game.
+Launch `Play 3D.cmd`, then **Create a story**. Keep Ollama running with the configured
+local model. Draft an outline, review it, build the mystery and play. This workspace
+also has The Lighthouse Repairer ready in Story Studio, rebuilt from validated cached
+stages. Templates and the reference mystery continue to work without Ollama.
 
-WASD moves, mouse looks, Shift walks faster, E interacts, J opens the journal, I inventory,
-F toggles the torch, F5 saves and Esc pauses. Settings control sensitivity, audio and
-optional camera motion. Position resets to a safe room entrance on resume.
-
-`python tools/compile_world.py --all` builds packages without launching Godot.
-`python tools/launch_game.py --template false_beacon --seed 1042` launches a variant.
-`python tools/launch_game.py --package PATH` validates and opens a compiled package.
+See README.md for setup and CLI commands. See ADR_003_AI_AUTHORING.md for trust
+boundaries, budgets, cache behavior, cancellation and recovery.
 
 ## Limits and next milestone
 
-This is five authored mysteries with seeded variation inside the fixed coastal kit.
-It does not generate new plots from arbitrary prompts, new room topology, photorealistic
-characters or an open world. Logical proof covers WorldIR 1.0 state only. The Godot
-suite checks representative seed-1042 physical routes, not every possible seed or
-all movement trajectories. No performance benchmark or standalone export is claimed.
+This remains a fixed five-room coastal kit, with three characters, four evidence
+records, a key and two endings. AI generates narrative data and clue dependencies,
+not new environments or arbitrary mechanics. The local model sometimes produces
+inconsistent roles, dates, clue locations or weak premise fidelity even when its graph
+passes. Human story review and model comparison remain necessary follow-up work.
+No photorealism, standalone export, universal physical-route proof or literary-quality
+metric is claimed. The only implemented provider is local Ollama.
 
-Milestone 4 is the AI story-to-world compiler: structured generation, validation-driven
-repair, budgets/timeouts and creator previews. The current deterministic compiler and
-reports provide its validation and publication gates. See ADR_002_TEMPLATE_COMPILER.md.
+Milestone 5 adds NPC knowledge projections, speech-act policy, optional constrained
+model dialogue, confrontation/leakage tests and reliable offline fallbacks.

@@ -1,5 +1,6 @@
 extends Node
 var view: Dictionary = {}
+var creator_job_id := ""
 var busy := false
 var http: HTTPRequest
 
@@ -29,6 +30,6 @@ func call_api(path: String, body: Variant = null) -> Dictionary:
 	var data: Variant = JSON.parse_string(reply[3].get_string_from_utf8())
 	if not data is Dictionary:
 		return {"error": "The local engine returned an invalid response."}
-	if reply[1] != 200:
+	if reply[1] < 200 or reply[1] >= 300:
 		return {"error": str(data.get("detail", "The request could not be completed."))}
 	return data
