@@ -1,11 +1,12 @@
 # AutoCinema
 
-An original story-to-playable 3D mystery project. **Milestone 4 adds Story Studio:**
+An original story-to-playable 3D mystery project. **Milestone 5 adds NPC evidence conversations and memory.**
+Story Studio from Milestone 4 lets you
 write a premise, review an AI-generated outline, build a verified mystery and play it.
 Generation uses a local Ollama model. The five deterministic templates and original
 Blackwater Harbor reference mystery still work without a model.
 
-Version 0.6.0 keeps the grounded cinematic style: fog, water, warm furnished interiors,
+Version 0.7.0 keeps the grounded cinematic style: fog, water, warm furnished interiors,
 weathered procedural materials, recognizable props and synthesized ambience. Each
 mystery uses five coastal locations, three NPCs, four clues, two endings and save/resume.
 Characters and environments use original procedural art. Generated prose can still
@@ -42,6 +43,48 @@ recognizes its existing portable engine under `../../work/godot/`.
 
 No internet or model account is needed to play. The local socket connection is required;
 restricted runners must allow loopback sockets.
+
+## Talk to witnesses
+
+Walk up to a character and press **E**, then **Talk**. Choose a topic, ask for their
+account, or show a discovered clue. Showing evidence is an authoritative game action:
+that character learns it and remembers the exchange after save/resume. It cannot
+invent player evidence or unlock a confession early. The existing confrontation action
+still requires the complete evidence set; concluding the mystery remains a separate choice.
+
+Conversations are available offline. Different character roles have distinct greetings,
+and known evidence produces an acknowledgement or, for a conflicting belief, an explicitly
+unverified dispute. The journal separates **Witness statements — unverified** from
+collected evidence. Statements never promote themselves into canonical facts.
+
+Optional local-model expression can be enabled before launch:
+
+```powershell
+$env:AUTOCINEMA_DIALOGUE = "ollama"
+.venv/Scripts/python.exe tools/launch_game.py
+```
+
+This mode lets the model select between policy-approved lines. It does **not** generate
+unrestricted dialogue or choose permissions, evidence or effects. Hidden truth/private
+goals are excluded from its context. An authored line appears immediately; an approved
+selection may replace it while the conversation remains open. Invalid output, cold-model
+timeouts, outages and budget exhaustion retain the authored line. No model is needed
+for any ending. A model already loaded by Story Studio can be reused; otherwise a cold
+start may exceed the 12-second dialogue request limit and fall back.
+
+One optional model request runs at a time, with at most 20 attempts per investigation,
+128 output tokens per attempt and a zero-dollar API-spend cap. Testimony is stored in
+`generated/desktop/testimony.sqlite3`, keyed to the saved game session. Conversation
+history is capped at 200 turns per session; the journal displays the latest 20.
+
+```powershell
+.venv/Scripts/python.exe tools/launch_game.py --dialogue-smoke
+.venv/Scripts/python.exe tools/verify_dialogue.py --warm-up
+```
+
+The first command is an offline 3D acceptance test. The second explicitly warms the
+local model, then records four live dialogue attempts and fallback latency separately.
+See [the dialogue design](docs/ADR_004_NPC_DIALOGUE.md) for the knowledge and replay boundary.
 
 ## Create an AI mystery
 

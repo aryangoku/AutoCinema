@@ -131,12 +131,12 @@ func run() -> void:
 			var inventory_key := InputEventKey.new()
 			inventory_key.keycode = KEY_I
 			inventory_key.pressed = true
-			game._unhandled_input(inventory_key)
+			await game._unhandled_input(inventory_key)
 			if not check(game.panel.visible, "Inventory did not open"):
 				return
 			game.close_panel()
 			inventory_key.keycode = KEY_J
-			game._unhandled_input(inventory_key)
+			await game._unhandled_input(inventory_key)
 			if not check(game.panel.visible, "Journal did not open"):
 				return
 			game.close_panel()

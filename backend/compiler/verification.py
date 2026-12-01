@@ -8,7 +8,8 @@ from backend.engine.reducer import initial_state, reduce_command
 from backend.validator.world import validate_world
 
 # WorldIR 1.0 predicates never inspect these fields. All other state is retained.
-BOOKKEEPING = {"state_version", "event_seq", "sim_time_minutes", "interactions_seen"}
+# NPC evidence discussion changes beliefs only, so it is a stutter in this abstraction.
+BOOKKEEPING = {"state_version", "event_seq", "sim_time_minutes", "interactions_seen", "npc_beliefs"}
 
 
 def state_key(state: GameState) -> str:

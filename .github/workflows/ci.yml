@@ -42,3 +42,4 @@ jobs:
       - run: python tools/launch_game.py --smoke
       - run: python tools/verify_generated.py
       - run: python tools/launch_game.py --creator-smoke
+      - run: python tools/launch_game.py --dialogue-smoke

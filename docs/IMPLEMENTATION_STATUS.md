@@ -1,64 +1,77 @@
-# Implementation status - Milestone 4
+# Implementation status - Milestone 5
 
-Updated 2026-11-28. Source application 0.6.0. WorldIR remains 1.0.0.
-Milestones 0-3 remain available. Milestone 4 adds local AI authoring and Story Studio.
+Updated 2026-11-28. Source application 0.7.0. WorldIR/save formats remain 1.0.0/1.
+Milestones 0-4 remain available. Milestone 5 adds NPC conversations and remembered evidence.
 
 ## Delivered
 
-- AC-040: replaceable provider protocol, local Ollama structured output adapter,
-  bounded calls/tokens/time/spend, transient retries and validated stage caches.
-- AC-041: typed StoryBible and EvidencePlan, frozen truth/cast, deterministic lowering
-  into the existing WorldIR coastal kit and immutable compiler publication gates.
-- AC-042: real schema/reducer diagnostics drive at most two repairs per stage.
-  Graph repairs can modify only failing evidence dependency arrays. Optional clues
-  must also be reachable. Invalid output fails explicitly.
-- AC-043: Godot Story Studio provides premise/tone/seed, outline review, stage progress,
-  cancellation, retry, reopening jobs and launching completed mysteries. Durable local
-  job records, idempotent requests and one active worker keep generation bounded.
-- AC-044: twenty original premises evaluated with the installed local Mistral model.
-  Nineteen produced verified packages; one exhausted outline repairs due to repeated
-  duplicate character names. This is a 95% structural publication rate, not a narrative
-  quality score. No failed case was replaced by a template.
+- AC-050: separate NPC belief projections, knowledge-gated topics, approved speech acts,
+  role-specific greetings and evidence acknowledgements. Showing a discovered clue is
+  a deterministic engine command that updates only that NPC's belief, with event provenance.
+  Save/load and replay preserve the memory. Conversation cannot unlock undiscovered facts.
+- AC-051: optional Ollama selection of policy-approved expressions. The model receives
+  permitted beliefs and filtered same-character memory, and returns only a validated
+  choice ID. Text, referenced facts, emotion and permissions remain server-owned.
+- AC-052: confrontation gates, 100 adversarial prompt/response cases, false-belief handling,
+  cross-character memory isolation, proximity/authentication, stale requests, idempotency,
+  busy workers, outages and budget limits are tested.
+- AC-053: every conversation displays an authored line immediately. Unavailable models,
+  invalid output or exhausted budgets retain that line. Both endings remain fully offline.
+
+The Godot conversation panel provides topics, evidence/confrontation actions and an
+unverified statement label. The journal separates collected evidence from witness
+statements. A separate SQLite store persists dialogue history without affecting game
+state replay. Existing TALK/PRESENT_EVIDENCE event semantics remain compatible.
 
 ## Verification
 
-- `python tools/dev.py check`: 197 Python tests, Ruff lint/format, mypy (37 source files),
-  reference-world validation and the tracked-file secrets scan passed.
-- `python tools/dev.py godot-test`: menu import and controls passed.
-- `python tools/launch_game.py --creator-smoke`: outline, review, cancellation, retry,
-  return-to-menu restoration, compile and play passed using an explicitly labeled
-  offline fixture. The rendered run passed and the creator screenshot was inspected.
-- An unedited live output, coast-08 / The Lighthouse Repairer, passed actual Godot
-  collision paths, interaction rays, both endings and mid-route save/resume. Its build
-  ID is `8fa12c0d8693189a0daec5aaad4f70740a504013bc7d07db517c899c97dac17b`.
-- Live evaluation used Ollama with `mistral:latest`, model digest recorded in
-  [the evaluation report](evaluations/milestone4-live.json). All successful cases
-  passed both ending proofs with zero nonterminal logical soft locks. Cache hits,
-  usage, latency, diagnostics and failures are recorded; none were hidden.
-- CI now includes the offline creator acceptance test. Hosted CI has not been run here.
+- `python tools/dev.py check`: 313 tests passed, including the 197-test Milestone 4
+  baseline; Ruff lint/format, mypy (41 source files), reference validation and the
+  tracked-file secrets scan passed.
+- `python tools/launch_game.py --smoke`: the original 3D route passed physics, interaction
+  rays, both endings and save/resume with the new conversation UI.
+- `python tools/launch_game.py --dialogue-smoke --capture`: actual approaches, conversation
+  controls, evidence sharing, memory after resume, testimony/evidence separation and
+  early-secret gating passed. The rendered conversation panel was visually inspected.
+- `python tools/verify_dialogue.py --warm-up`: four live Mistral requests selected approved
+  responses in 0.79-0.95 seconds; immediate authored lines took 20-24 milliseconds. Explicit
+  model warm-up took 68.36 seconds. Earlier cold requests with a six-second limit all
+  fell back correctly. These are four measured samples, not a general latency guarantee.
+- Live model identity, usage, limits and individual cases are recorded in
+  [the dialogue report](evaluations/milestone5-dialogue-live.json). The 100 adversarial
+  cases use a scripted hostile provider; they are not live-model accuracy measurements.
+- CI now includes the offline dialogue smoke test. Hosted CI has not been run here.
 
-Environment: Windows, Python 3.13.1, Godot 4.7.2. The live run was on 2026-11-25.
-The original 161-test baseline continues to pass as part of the 197-test suite.
+All five template variants passed `tools/verify_generated.py`: menu selection,
+physics paths, interaction rays, both endings and save/resume. The existing desktop
+save replayed successfully, and the existing Milestone 4 AI package loaded with a
+fresh passing proof. The final offline conversation and creator UI checks also pass.
 
 ## Run
 
-Launch `Play 3D.cmd`, then **Create a story**. Keep Ollama running with the configured
-local model. Draft an outline, review it, build the mystery and play. This workspace
-also has The Lighthouse Repairer ready in Story Studio, rebuilt from validated cached
-stages. Templates and the reference mystery continue to work without Ollama.
+Launch `Play 3D.cmd`. Approach a character, press E and choose Talk. Ask about a topic
+or show a discovered clue. The complete evidence set still enables the separate
+confrontation action; ending the case is also explicit. J opens the evidence journal
+and its separate witness statement section.
 
-See README.md for setup and CLI commands. See ADR_003_AI_AUTHORING.md for trust
-boundaries, budgets, cache behavior, cancellation and recovery.
+Conversation works without a model. Set `AUTOCINEMA_DIALOGUE=ollama` before launch to
+allow optional expression selection. Cold model starts can exceed its bounded request
+timeout; the initial authored line remains available immediately. Story Studio and
+all earlier template play continue to work. This workspace also retains the AI-generated
+The Lighthouse Repairer as a ready Story Studio job.
 
 ## Limits and next milestone
 
-This remains a fixed five-room coastal kit, with three characters, four evidence
-records, a key and two endings. AI generates narrative data and clue dependencies,
-not new environments or arbitrary mechanics. The local model sometimes produces
-inconsistent roles, dates, clue locations or weak premise fidelity even when its graph
-passes. Human story review and model comparison remain necessary follow-up work.
-No photorealism, standalone export, universal physical-route proof or literary-quality
-metric is claimed. The only implemented provider is local Ollama.
+AI dialogue selects from approved lines rather than writing unrestricted prose. It
+cannot invent facts or request state effects. This slice supports greetings, requests,
+acknowledgements, disputes, goodbye and authorized evidence confrontation. Voice acting,
+rumor propagation, NPC schedules and autonomous actions are future work. The underlying
+AI-authored stories can still contain narrative inconsistencies; no literary-quality
+or photorealism claim is made.
 
-Milestone 5 adds NPC knowledge projections, speech-act policy, optional constrained
-model dialogue, confrontation/leakage tests and reliable offline fallbacks.
+Milestone 4 is checkpointed in commit 7723d42. Its live evaluation produced 19/20
+structurally verified packages; details remain in evaluations/milestone4-live.json and
+ADR_003_AI_AUTHORING.md. See ADR_004_NPC_DIALOGUE.md for this milestone's boundaries.
+
+Milestone 6 is the cinematic director and polish: location introductions, clue inserts,
+ending sequences, skippable camera shots, sound and comfort controls.

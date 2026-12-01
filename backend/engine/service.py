@@ -282,6 +282,17 @@ class GameEngine:
             }
             for npc in self._world["characters"]
         ]
+        candidates += [
+            {
+                "action_id": f"discuss:{npc['id']}:{fact['id']}",
+                "target_id": npc["id"],
+                "label": "Show evidence: " + fact["text"][:65],
+            }
+            for npc in self._world["characters"]
+            for fact in self._world["facts"]
+            if fact["id"] in state.player_known_facts
+            and f"discuss:{npc['id']}:{fact['id']}" not in state.interactions_seen
+        ]
         return [
             c
             for c in candidates

@@ -11,6 +11,7 @@ VERBS = {
     "unlock": Kind.UNLOCK,
     "talk": Kind.TALK,
     "present": Kind.PRESENT_EVIDENCE,
+    "discuss": Kind.DISCUSS_EVIDENCE,
     "finish": Kind.START_ENDING,
     "leave": Kind.START_ENDING,
 }
@@ -163,6 +164,19 @@ def reduce_command(
                 "preconditions": [],
                 "effects": [],
             }
+        shared_fact = command.action_id.removeprefix("discuss:" + command.target_id + ":")
+        if (
+            command.action_id == "discuss:" + command.target_id + ":" + shared_fact
+            and command.target_id in state.npc_locations
+            and any(f["id"] == shared_fact for f in world["facts"])
+        ):
+            action = {
+                "verb": "discuss",
+                "target_id": command.target_id,
+                "location_id": state.npc_locations[command.target_id],
+                "preconditions": [{"type": "knows_fact", "ref": shared_fact}],
+                "effects": [],
+            }
         if action is None:
             return reject(state, "UNKNOWN_ACTION")
         kind = VERBS[action["verb"]]
@@ -179,6 +193,19 @@ def reduce_command(
             if npc is None:
                 return reject(state, "INVALID_TARGET_TYPE")
             dialogue = npc["dialogue_fallback"]
+        if kind == Kind.DISCUSS_EVIDENCE:
+            if command.action_id in state.interactions_seen:
+                return reject(state, "ALREADY_DISCUSSED")
+            # Only evidence already discovered by the player can update an NPC belief.
+            beliefs = {b.fact_id: b for b in draft.npc_beliefs[command.target_id]}
+            beliefs[shared_fact] = Belief(
+                fact_id=shared_fact,
+                source=f"player_evidence:{state.session_id}:{state.event_seq + 1}",
+            )
+            draft.npc_beliefs[command.target_id] = tuple(beliefs[k] for k in sorted(beliefs))
+            dialogue = (
+                "I remember you showing me this evidence. Let us compare it with the records."
+            )
         if kind == Kind.PRESENT_EVIDENCE and command.target_id not in state.npc_locations:
             return reject(state, "INVALID_TARGET_TYPE")
         if kind == Kind.UNLOCK and command.target_id not in state.doors:

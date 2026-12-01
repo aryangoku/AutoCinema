@@ -101,6 +101,8 @@ class Gateway:
         cache: Path,
         cancel: Event,
         previous_usage: dict[str, Any] | None = None,
+        *,
+        system: str = SYSTEM,
     ) -> None:
         rates = (provider.input_usd_per_million, provider.output_usd_per_million)
         if any(not math.isfinite(rate) or rate < 0 for rate in rates):
@@ -108,6 +110,7 @@ class Gateway:
                 "CONFIGURATION", "Provider pricing must be finite and nonnegative."
             )
         self.provider, self.cache, self.cancel = provider, cache, cancel
+        self.system = system
         self.ledger = Ledger(budget, previous_usage)
         cache.mkdir(parents=True, exist_ok=True)
 
@@ -116,7 +119,7 @@ class Gateway:
             [
                 "authoring-v1",
                 self.provider.identity,
-                SYSTEM,
+                self.system,
                 stage,
                 schema,
                 context,
@@ -149,14 +152,14 @@ class Gateway:
             {"task": stage, "context": context, "output_schema": schema}, ensure_ascii=False
         )
         # UTF-8 bytes + framing is a deliberately conservative token reservation.
-        input_bound = len((SYSTEM + prompt).encode("utf-8")) + 256
+        input_bound = len((self.system + prompt).encode("utf-8")) + 256
         for retry in range(2):
             if self.cancel.is_set():
                 raise AuthoringError("CANCELLED", "Generation cancelled.")
             reservation = self.ledger.reserve(self.provider, input_bound)
             try:
                 result = self.provider.generate(
-                    SYSTEM,
+                    self.system,
                     prompt,
                     schema,
                     seed=seed,
@@ -167,7 +170,12 @@ class Gateway:
             except AuthoringError as exc:
                 # A lost connection may still consume provider tokens: retain its reservation.
                 self.ledger.data["uncertain_calls"] += 1
-                if not exc.retryable or retry or self.cancel.wait(0.25 * (2**retry)):
+                if (
+                    not exc.retryable
+                    or retry
+                    or self.ledger.data["calls"] >= self.ledger.budget.max_calls
+                    or self.cancel.wait(0.25 * (2**retry))
+                ):
                     raise
                 continue
             self.ledger.settle(self.provider, result, input_bound, reservation)

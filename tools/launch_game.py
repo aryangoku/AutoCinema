@@ -44,6 +44,7 @@ def main() -> int:
         action="store_true",
         help="Test the creator UI with an explicit offline fixture",
     )
+    parser.add_argument("--dialogue-smoke", action="store_true")
     source = parser.add_mutually_exclusive_group()
     source.add_argument("--template", choices=sorted(PROFILES))
     source.add_argument("--package", type=Path)
@@ -61,6 +62,10 @@ def main() -> int:
 
         directory = ROOT / "generated/creator-smoke" / uuid.uuid4().hex
         runtime = Runtime(directory, authoring_factory=FixtureProvider)
+    elif args.dialogue_smoke:
+        directory = ROOT / "generated/dialogue-smoke" / uuid.uuid4().hex
+        runtime = Runtime(directory)
+        runtime.dialogue.enabled = False
     else:
         runtime = Runtime(directory, package)
     # The reference smoke remains reproducible after playing generated worlds.
@@ -124,6 +129,10 @@ def main() -> int:
             if not args.capture:
                 command += ["--headless"]
             command += ["--script", "res://tests/creator_smoke.gd"]
+        elif args.dialogue_smoke:
+            if not args.capture:
+                command += ["--headless"]
+            command += ["--script", "res://tests/dialogue_smoke.gd"]
         elif args.smoke:
             command += ["--headless", "--script", "res://tests/runtime_smoke.gd"]
         elif args.capture:
@@ -131,7 +140,9 @@ def main() -> int:
         process = subprocess.Popen(command, env=env)
         try:
             return process.wait(
-                timeout=180 if args.smoke or args.capture or args.creator_smoke else None
+                timeout=180
+                if args.smoke or args.capture or args.creator_smoke or args.dialogue_smoke
+                else None
             )
         finally:
             if process.poll() is None:

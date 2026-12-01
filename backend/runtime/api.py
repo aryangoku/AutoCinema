@@ -3,6 +3,7 @@
 import hmac
 import json
 import math
+import os
 import sqlite3
 import time
 from pathlib import Path
@@ -17,6 +18,8 @@ from backend.authoring.models import DraftRequest
 from backend.authoring.provider import AuthoringError, provider_from_environment
 from backend.compiler.generator import PROFILES
 from backend.compiler.package import build, compile_world, load_package
+from backend.dialogue.policy import context_for, topics
+from backend.dialogue.service import DialogueRequest, DialogueService
 from backend.engine import Command, GameEngine
 from backend.engine.models import digest
 from backend.engine.reducer import predicate
@@ -47,6 +50,7 @@ class Runtime:
         directory: Path,
         package: Path | None = None,
         authoring_factory: ProviderFactory = provider_from_environment,
+        dialogue_factory: ProviderFactory = provider_from_environment,
     ) -> None:
         self.directory = directory
         directory.mkdir(parents=True, exist_ok=True)
@@ -70,6 +74,11 @@ class Runtime:
         self.position = (0.0, 6.0)
         self.last_move = time.monotonic()
         self.creator = JobManager(directory / "creator", directory / "worlds", authoring_factory)
+        self.dialogue = DialogueService(
+            directory,
+            dialogue_factory,
+            enabled=os.environ.get("AUTOCINEMA_DIALOGUE", "off") == "ollama",
+        )
 
     def source(self, package: Path | None) -> tuple[dict[str, Any], dict[str, Any]]:
         if package is not None:
@@ -192,6 +201,7 @@ class Runtime:
         view["world_title"] = self.world["title"]
         view["world_logline"] = self.world["logline"]
         view["world_seed"] = self.world["seed"]
+        view["testimony"] = self.dialogue.history(engine.session_id)
         view["inventory"] = [i["name"] for i in self.world["items"] if i["id"] in view["inventory"]]
         view["doors"] = engine.state.doors
         if view["ending_id"]:
@@ -270,7 +280,21 @@ class Runtime:
             "view": self.view(),
         }
 
+    def dialogue_check(self, session_id: str, version: int, npc_id: str) -> None:
+        state = self.active().state
+        if state.session_id != session_id or state.state_version != version:
+            raise HTTPException(409, "The investigation changed. Reopen the conversation.")
+        if state.ending_id or state.npc_locations.get(npc_id) != state.current_location:
+            raise HTTPException(409, "This character is not available here.")
+        obj = next((o for o in self.objects() if o["id"] == npc_id), None)
+        if obj is None:
+            raise HTTPException(404, "Character not found")
+        x, _, z = obj["position"]
+        if math.dist(self.position, (x, z)) > 3.4 or self.blocked(self.position, (x, z), npc_id):
+            raise HTTPException(409, "Move closer with a clear view to talk.")
+
     def close(self) -> None:
+        self.dialogue.close()
         self.creator.close()
         if self.engine:
             self.engine.close()
@@ -336,6 +360,38 @@ def create_app(runtime: Runtime, token: str) -> FastAPI:
     async def creator_retry(job_id: str, body: Retry) -> dict[str, Any]:
         creator_job(job_id)
         return runtime.creator.retry(job_id, body.request_id)
+
+    @app.post("/dialogue/topics")
+    async def conversation_topics(body: DialogueRequest) -> dict[str, Any]:
+        runtime.dialogue_check(body.session_id, body.expected_state_version, body.npc_id)
+        state = runtime.active().state
+        npc = next(c for c in runtime.world["characters"] if c["id"] == body.npc_id)
+        return {
+            "speaker": npc["name"],
+            "topics": topics(runtime.world, state, body.npc_id),
+            "history": runtime.dialogue.history(state.session_id, body.npc_id, 6),
+            "adaptation_enabled": runtime.dialogue.enabled,
+        }
+
+    @app.post("/dialogue")
+    async def conversation(body: DialogueRequest) -> dict[str, Any]:
+        runtime.dialogue_check(body.session_id, body.expected_state_version, body.npc_id)
+        try:
+            context = context_for(runtime.world, runtime.active().state, body.npc_id, body.topic)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        return runtime.dialogue.submit(body, context)
+
+    @app.get("/dialogue/turns/{turn_id}")
+    async def conversation_turn(turn_id: str) -> dict[str, Any]:
+        try:
+            original, reply = runtime.dialogue.record(turn_id)
+        except KeyError as exc:
+            raise HTTPException(404, "Conversation not found") from exc
+        runtime.dialogue_check(
+            original.session_id, original.expected_state_version, original.npc_id
+        )
+        return reply
 
     @app.get("/status")
     async def status() -> dict[str, bool]:

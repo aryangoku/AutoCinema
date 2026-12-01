@@ -190,4 +190,4 @@ def test_health():
 
     response = asyncio.run(request())
     assert response.status_code == 200
-    assert response.json() == {"status": "ok", "version": "0.6.0", "milestone": 4}
+    assert response.json() == {"status": "ok", "version": "0.7.0", "milestone": 5}

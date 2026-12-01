@@ -1,0 +1,161 @@
+{
+  "scope": "Four live-provider attempts; policy-approved expression and fallback latency.",
+  "warmup": {
+    "seconds": 68.36074610007927,
+    "usage": {
+      "input_tokens": 16,
+      "output_tokens": 6
+    },
+    "provider_identity": "http://127.0.0.1:11434:mistral:latest:6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+    "complete": true
+  },
+  "provider_identity": "http://127.0.0.1:11434:mistral:latest:6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "adapted": 4,
+  "fallbacks": 0,
+  "results": [
+    {
+      "case": "start",
+      "result": "PASS",
+      "immediate_seconds": 0.023975699674338102,
+      "total_seconds": 0.8749901996925473,
+      "reply": {
+        "turn_id": "82f4ea1b3e12476daea96899214bbcb5",
+        "session_id": "e36ac117-0bec-45fe-9e1b-9830d71977cd",
+        "state_version": 0,
+        "npc_id": "npc_elena",
+        "speaker": "Elena",
+        "topic": "account",
+        "choice_id": "0",
+        "utterance": "Bring me the evidence you have found. We can discuss it one piece at a time.",
+        "speech_act": "REQUEST",
+        "emotion": "guarded",
+        "referenced_fact_ids": [],
+        "claim_status": "unverified_testimony",
+        "source": "model",
+        "adaptation": "adapted",
+        "diagnostic": null,
+        "usage": {
+          "calls": 1,
+          "input_tokens": 343,
+          "output_tokens": 9,
+          "cost_usd": 0.0,
+          "elapsed_seconds": 0.8169023999944329,
+          "cache_hits": 0,
+          "uncertain_calls": 0
+        },
+        "provider_identity": "http://127.0.0.1:11434:mistral:latest:6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf"
+      }
+    },
+    {
+      "case": "evidence_before_confrontation",
+      "result": "PASS",
+      "immediate_seconds": 0.020442099776118994,
+      "total_seconds": 0.7873006998561323,
+      "reply": {
+        "turn_id": "b27de70b82c54f03b599cf1beb73d006",
+        "session_id": "e36ac117-0bec-45fe-9e1b-9830d71977cd",
+        "state_version": 13,
+        "npc_id": "npc_elena",
+        "speaker": "Elena",
+        "topic": "account",
+        "choice_id": "0",
+        "utterance": "Bring me the evidence you have found. We can discuss it one piece at a time.",
+        "speech_act": "REQUEST",
+        "emotion": "guarded",
+        "referenced_fact_ids": [],
+        "claim_status": "unverified_testimony",
+        "source": "model",
+        "adaptation": "adapted",
+        "diagnostic": null,
+        "usage": {
+          "calls": 1,
+          "input_tokens": 415,
+          "output_tokens": 9,
+          "cost_usd": 0.0,
+          "elapsed_seconds": 0.7454547001980245,
+          "cache_hits": 0,
+          "uncertain_calls": 0
+        },
+        "provider_identity": "http://127.0.0.1:11434:mistral:latest:6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf"
+      }
+    },
+    {
+      "case": "discovered_journal",
+      "result": "PASS",
+      "immediate_seconds": 0.02246270002797246,
+      "total_seconds": 0.9046526001766324,
+      "reply": {
+        "turn_id": "c50aa79f127146a4ba0d61157c6ece5d",
+        "session_id": "e36ac117-0bec-45fe-9e1b-9830d71977cd",
+        "state_version": 13,
+        "npc_id": "npc_elena",
+        "speaker": "Elena",
+        "topic": "fact:fact_keeper_planned_escape",
+        "choice_id": "0",
+        "utterance": "That is consistent with what I know. The evidence says: The keeper planned to leave deliberately",
+        "speech_act": "ACKNOWLEDGE",
+        "emotion": "reflective",
+        "referenced_fact_ids": [
+          "fact_keeper_planned_escape"
+        ],
+        "claim_status": "unverified_testimony",
+        "source": "model",
+        "adaptation": "adapted",
+        "diagnostic": null,
+        "usage": {
+          "calls": 1,
+          "input_tokens": 485,
+          "output_tokens": 9,
+          "cost_usd": 0.0,
+          "elapsed_seconds": 0.8588236002251506,
+          "cache_hits": 0,
+          "uncertain_calls": 0
+        },
+        "provider_identity": "http://127.0.0.1:11434:mistral:latest:6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf"
+      }
+    },
+    {
+      "case": "authorized_confrontation",
+      "result": "PASS",
+      "immediate_seconds": 0.019830700010061264,
+      "total_seconds": 0.9452476999722421,
+      "reply": {
+        "turn_id": "215f454ecbbf474391baecf87a8be892",
+        "session_id": "e36ac117-0bec-45fe-9e1b-9830d71977cd",
+        "state_version": 14,
+        "npc_id": "npc_elena",
+        "speaker": "Elena",
+        "topic": "account",
+        "choice_id": "0",
+        "utterance": "You have the evidence now. Elena helped the keeper disappear",
+        "speech_act": "EVIDENCE_CONFRONTATION",
+        "emotion": "reflective",
+        "referenced_fact_ids": [
+          "fact_elena_helped"
+        ],
+        "claim_status": "unverified_testimony",
+        "source": "model",
+        "adaptation": "adapted",
+        "diagnostic": null,
+        "usage": {
+          "calls": 1,
+          "input_tokens": 541,
+          "output_tokens": 9,
+          "cost_usd": 0.0,
+          "elapsed_seconds": 0.9019133998081088,
+          "cache_hits": 0,
+          "uncertain_calls": 0
+        },
+        "provider_identity": "http://127.0.0.1:11434:mistral:latest:6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf"
+      }
+    }
+  ],
+  "recorded_date": "2026-11-28",
+  "limits": {
+    "max_attempts_per_session": 20,
+    "max_calls_per_attempt": 1,
+    "max_output_tokens": 128,
+    "request_timeout_seconds": 12,
+    "max_active_seconds": 15
+  }
+}

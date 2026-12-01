@@ -21,6 +21,15 @@ var objective: Label
 var ambience: AudioStreamPlayer
 var fade: ColorRect
 var reticle: Label
+var panel_revision := 0
+var conversation_npc := ""
+var conversation_turn := ""
+var conversation_pending := false
+var conversation_poll := 0.0
+var conversation_line: Label
+var conversation_status: Label
+var conversation_topic: OptionButton
+var conversation_question: LineEdit
 
 func _ready() -> void:
 	registry = JSON.parse_string(FileAccess.get_file_as_string("res://assets/registry.json"))
@@ -105,7 +114,11 @@ func build_ui() -> void:
 	panel.add_child(margin)
 	choices = VBoxContainer.new()
 	choices.add_theme_constant_override("separation", 12)
-	margin.add_child(choices)
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	margin.add_child(scroll)
+	choices.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(choices)
 	var panel_style := StyleBoxFlat.new()
 	panel_style.bg_color=Color(0.045,0.06,0.065,0.97)
 	panel_style.border_color=Color("8a7959")
@@ -187,6 +200,10 @@ func apply_view(data: Dictionary, force_room: bool = false) -> void:
 func _process(delta: float) -> void:
 	if not loaded or testing:
 		return
+	conversation_poll += delta
+	if conversation_pending and panel.visible and not Bridge.busy and conversation_poll > 0.6:
+		conversation_poll = 0.0
+		poll_conversation()
 	sync_time += delta
 	if not panel.visible and not Bridge.busy and sync_time > 0.18:
 		sync_time = 0
@@ -237,6 +254,10 @@ func _unhandled_input(event: InputEvent) -> void:
 				choices.add_child(label("Nothing available yet. Look for more evidence.", 17))
 			button("Back", close_panel)
 	elif not panel.visible and event.keycode in [KEY_J, KEY_I]:
+		if event.keycode == KEY_J and not Bridge.busy:
+			var latest: Dictionary = await Bridge.call_api("/state")
+			if not latest.has("error"):
+				view = latest
 		open_panel("Evidence journal" if event.keycode == KEY_J else "Inventory")
 		if event.keycode == KEY_J:
 			if view.known_facts.is_empty():
@@ -245,6 +266,12 @@ func _unhandled_input(event: InputEvent) -> void:
 				var text := label("â€¢ " + fact.text, 18)
 				text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 				choices.add_child(text)
+			if not view.get("testimony", []).is_empty():
+				choices.add_child(label("Witness statements — unverified", 20))
+				for statement in view.testimony:
+					var quote := label(statement.speaker + ": " + statement.utterance, 16)
+					quote.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+					choices.add_child(quote)
 		else:
 			choices.add_child(label("Empty" if view.inventory.is_empty() else "\n".join(view.inventory), 20))
 		button("Back", close_panel)
@@ -252,6 +279,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		save_game()
 
 func open_panel(title: String) -> void:
+	panel_revision += 1
+	conversation_pending = false
+	conversation_turn = ""
 	for child in choices.get_children():
 		choices.remove_child(child)
 		child.queue_free()
@@ -261,6 +291,9 @@ func open_panel(title: String) -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 func close_panel() -> void:
+	panel_revision += 1
+	conversation_pending = false
+	conversation_turn = ""
 	panel.hide()
 	player.enabled = true
 	if not testing:
@@ -283,9 +316,17 @@ func perform_action(action: Dictionary) -> Dictionary:
 		return {"ok": false}
 	subtitle.text = response.message
 	if response.ok:
-		var readable := {"INSPECT":"Evidence recorded in your journal.","TAKE":"Item added to your inventory.","UNLOCK":"The lighthouse door is now unlocked.","TRAVEL":"", "PRESENT EVIDENCE":"Elena confirms what the evidence suggests. A new fact is in your journal."}
+		var readable := {"INSPECT":"Evidence recorded in your journal.","TAKE":"Item added to your inventory.","UNLOCK":"The lighthouse door is now unlocked.","TRAVEL":"", "PRESENT EVIDENCE":"The witness confirms what the evidence suggests. A new fact is in your journal."}
 		subtitle.text=readable.get(response.message,response.message)
 	apply_view(response.view)
+	if response.ok and not view.has("ending"):
+		for character in view.characters:
+			if character.id == action.target_id:
+				var topic := "account" if action.action_id.begins_with("act_confront") else "greeting"
+				if action.action_id.begins_with("discuss:"):
+					topic = "fact:" + action.action_id.get_slice(":", 2)
+				await open_conversation(character.id, topic)
+				break
 	return response
 
 func save_game() -> void:
@@ -332,3 +373,87 @@ func _exit_tree() -> void:
 	if is_instance_valid(player) and is_instance_valid(player.footstep):
 		player.footstep.stop()
 		player.footstep.stream = null
+
+
+func dialogue_request(topic: String = "greeting") -> Dictionary:
+	return {"turn_id": Crypto.new().generate_random_bytes(16).hex_encode(),
+		"session_id": view.session_id, "expected_state_version": int(view.state_version),
+		"npc_id": conversation_npc, "topic": topic}
+
+func open_conversation(npc_id: String, topic: String = "greeting") -> void:
+	if Bridge.busy:
+		return
+	conversation_npc = npc_id
+	var opening_revision := panel_revision
+	var response: Dictionary = await Bridge.call_api("/dialogue/topics", dialogue_request())
+	if panel_revision != opening_revision:
+		return
+	if response.has("error"):
+		subtitle.text = response.error
+		return
+	open_panel(response.speaker)
+	conversation_status = label("Witness statement — unverified", 15)
+	conversation_status.add_theme_color_override("font_color", Color("cfb989"))
+	choices.add_child(conversation_status)
+	conversation_line = label("Listening...", 20)
+	conversation_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	choices.add_child(conversation_line)
+	conversation_topic = OptionButton.new()
+	conversation_topic.custom_minimum_size.y = 40
+	conversation_topic.clip_text = true
+	for entry in response.topics:
+		conversation_topic.add_item(entry.label)
+		conversation_topic.set_item_metadata(conversation_topic.item_count - 1, entry.id)
+		if entry.id == topic:
+			conversation_topic.select(conversation_topic.item_count - 1)
+	choices.add_child(conversation_topic)
+	conversation_question = LineEdit.new()
+	conversation_question.placeholder_text = "Your question about this topic (optional)"
+	conversation_question.max_length = 500
+	conversation_question.visible = response.get("adaptation_enabled", false)
+	conversation_question.custom_minimum_size.y = 40
+	conversation_question.text_submitted.connect(func(_text: String) -> void: ask_character())
+	choices.add_child(conversation_question)
+	button("Ask", ask_character)
+	for action in view.commands:
+		if action.target_id == npc_id and not action.action_id.begins_with("talk:"):
+			button(action.label, perform_action.bind(action))
+	if not response.history.is_empty():
+		var last: Dictionary = response.history[-1]
+		var previous := label("Previously: " + last.utterance, 15)
+		previous.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		choices.add_child(previous)
+	button("Back to investigation", close_panel)
+	await ask_character()
+
+func ask_character() -> void:
+	if Bridge.busy or not is_instance_valid(conversation_topic) or not panel.visible:
+		return
+	var topic: String = conversation_topic.get_item_metadata(conversation_topic.selected)
+	var body := dialogue_request(topic)
+	body["question"] = conversation_question.text
+	conversation_pending = false
+	var active_revision := panel_revision
+	var response: Dictionary = await Bridge.call_api("/dialogue", body)
+	if panel_revision != active_revision or not panel.visible or not is_instance_valid(conversation_line):
+		return
+	if response.has("error"):
+		conversation_line.text = response.error
+		return
+	apply_conversation(response)
+
+func apply_conversation(response: Dictionary) -> void:
+	conversation_turn = response.turn_id
+	conversation_pending = response.adaptation == "pending"
+	conversation_line.text = response.utterance
+	conversation_status.text = response.emotion.capitalize() + " · Witness statement — unverified"
+
+func poll_conversation() -> void:
+	var turn_id := conversation_turn
+	var response: Dictionary = await Bridge.call_api("/dialogue/turns/" + turn_id)
+	if not panel.visible or conversation_turn != turn_id or not is_instance_valid(conversation_line):
+		return
+	if response.has("error"):
+		conversation_pending = false
+		return
+	apply_conversation(response)
